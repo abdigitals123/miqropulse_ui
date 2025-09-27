@@ -1,0 +1,33 @@
+<div class="background">
+  <div class="container" id="container">
+    <div class="overlay">
+      <header>
+        <img src="assets/images/screen.png" alt="Logo" class="logo" />
+      </header>
+
+      <!-- Dashboard Cards -->
+      <div class="dashboard-grid">
+        <div class="card card-add" routerLink="/add-report">
+          <i class="fas fa-file-medical card-icon"></i>
+          <span class="card-text">Add New Report</span>
+        </div>
+
+        <div class="card card-view" routerLink="/view-reports">
+          <i class="fas fa-folder-open card-icon"></i>
+          <span class="card-text">View Reports</span>
+        </div>
+
+        <div class="card card-stats" (click)="navigateToStatistics()">
+          <i class="fas fa-chart-bar card-icon"></i>
+          <span class="card-text">Lab Statistics</span>
+        </div>
+
+        <div class="card card-settings" (click)="navigateToSettings()">
+          <i class=""></i>
+          <span class="emoji"> 💰</span>
+          <p>Due Amounts</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

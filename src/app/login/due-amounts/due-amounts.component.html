@@ -1,0 +1,37 @@
+<table *ngIf="!loading && dueReports.length > 0" class="table table-bordered table-striped">
+  <thead class="table-dark">
+    <tr>
+      <th>Patient ID</th>
+      <th>Patient Name</th>
+      <th>Total Amount</th>
+      <th>Amount Paid</th>
+      <th>Amount Due</th>
+      <th>Entry Date</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let report of dueReports">
+      <td>{{ report.patientId }}</td>
+      <td>{{ report.patientName }}</td>
+      <td>₹{{ report.testAmount }}</td>
+      <td>₹{{ report.amountPaid }}</td>
+      <td class="text-danger fw-bold">₹{{ report.amountDue }}</td>
+      <td>{{ report.entryDate | date:'dd-MM-yyyy' }}</td>
+      <td>
+        <button class="btn btn-success btn-sm" (click)="markAsPaid(report.patientId)">
+          Mark as Paid
+        </button>
+      </td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="4" class="text-end">Total Due:</th>
+<td class="text-red-600 font-bold">₹{{ getTotalDue().toFixed(2) }}</td>
+      <th colspan="2"></th>
+    </tr>
+  </tfoot>
+</table>
+
+<button class="btn-view" routerLink="/dashboard">📄 Go To Dashboard</button>

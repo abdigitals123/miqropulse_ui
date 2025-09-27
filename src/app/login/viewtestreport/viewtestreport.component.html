@@ -1,0 +1,106 @@
+<div *ngIf="loading === false; else loadingTemplate">
+
+  <div class="view-report-container">
+    <!-- 🏥 Lab Header -->
+    <div class="lab-header">
+      <img src="assets/images/screen.png" alt="Lab Logo" class="lab-logo" />
+      <div class="lab-details">
+        <h1>MiqroPulse Diagnostic Lab</h1>
+        <p>Hukumpeta</p>
+        <p>📞 +91- 9490041001 | ✉️ support&#64;micropulse.com</p>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- 📄 Report Title -->
+    <h2 class="report-title">📝 Patient Test Report</h2>
+
+    <!-- 👤 Patient Info -->
+    <div class="section">
+      <h3>👤 Patient Details</h3>
+      <table class="info-table">
+        <tbody>
+          <tr>
+            <td><strong>Name:</strong></td>
+            <td>{{ report?.patientName }}</td>
+            <td><strong>Patient ID:</strong></td>
+            <td>{{ report?.patientId }}</td>
+          </tr>
+          <tr>
+            <td><strong>Mobile:</strong></td>
+            <td>{{ report?.contactNumber }}</td>
+            <td><strong>Age:</strong></td>
+            <td>{{ report?.age }}</td>
+          </tr>
+          <tr>
+            <td><strong>Gender:</strong></td>
+            <td>{{ report?.gender }}</td>
+            <td><strong>Referred By:</strong></td>
+            <td>{{ report?.referredBy }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 🧪 Test Info -->
+    <div class="section">
+      <h3>🧪 Test Details</h3>
+      <table class="info-table">
+        <tbody>
+          <tr>
+            <td><strong>Test Type:</strong></td>
+            <td>{{ report?.sampleType }}</td>
+            <td><strong>Test Date:</strong></td>
+            <td>{{ formatDate(report?.entryDate) }}</td>
+          </tr>
+          <tr>
+            <td><strong>Test Time:</strong></td>
+            <td>{{ formatTime(report?.sampleDateTime) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 🔬 Test Results -->
+    <div *ngIf="parsedTests.length > 0" class="section">
+      <h3>🔬 Tests Ordered</h3>
+      <table class="tests-table">
+        <thead>
+          <tr>
+            <th>Test Name</th>
+            <th>Result</th>
+            <th>Units</th>
+            <th>Normal Range</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let test of parsedTests">
+            <td>{{ test.testName || '-' }}</td>
+            <td>{{ test.result || '-' }}</td>
+            <td>{{ test.unit || '-' }}</td>
+            <td>{{ test.range || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 🖋️ Footer -->
+    <div class="footer">
+      <p>Date: {{ formatDate(report?.entryDate) }}</p>
+    </div>
+  </div>
+
+  <!-- 📦 Actions -->
+  <div class="report-actions">
+    <button class="print-btn" (click)="printReport()">🖨️ Print</button>
+    <button class="download-btn" (click)="downloadPDF()">⬇️ Download PDF</button>
+    <button class="back-btn" routerLink="/view-reports">⬅ Back</button>
+  </div>
+
+</div>
+
+<!-- 🔄 Loading State -->
+<ng-template #loadingTemplate>
+  <p class="loading-text">⏳ Loading report details...</p>
+</ng-template>

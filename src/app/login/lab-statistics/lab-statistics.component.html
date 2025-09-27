@@ -1,0 +1,141 @@
+  <!-- Sidebar
+
+
+<div class="dashboard-layout">
+ <aside class="sidebar">
+  <div class="sidebar-header">
+    <img src="assets/logo.png" alt="MiQropulse Logo" class="sidebar-logo" />
+  </div>
+
+  <div class="sidebar-content">
+    <h2 class="app-title">LabFlow</h2>
+    <p class="app-subtitle">Lab Management</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="sidebar-button">Lab Statistics</button>
+  </nav>
+</aside>
+
+  <main class="dashboard-content">
+    <div class="filters-bar">
+      <strong>Filters:</strong>
+      Date Range:
+      <input type="date" [(ngModel)]="startDate" />
+      to
+      <input type="date" [(ngModel)]="endDate" />
+      Test Type:
+      <select [(ngModel)]="testType">
+        <option value="">All Tests</option>
+        <option>Blood</option>
+        <option>Urine</option>
+      </select>
+      <button (click)="applyFilters()">Apply Filters</button>
+    </div>
+
+    <div class="stats-cards">
+      <div class="card stat">
+        <div class="stat-header">
+          <span>Total Tests</span>
+          <div class="icon-box blue"><i class="fas fa-vial"></i></div>
+        </div>
+        <div class="value">{{ totalReports }}</div>
+        <span class="status positive"><i class="fas fa-arrow-up"></i> +12.5% from last month</span>
+      </div>
+
+      <div class="card stat">
+        <div class="stat-header">
+          <span>Pending Tests</span>
+          <div class="icon-box orange"><i class="fas fa-hourglass-half"></i></div>
+        </div>
+        <div class="value">2</div>
+        <span class="status warning"><i class="fas fa-clock"></i> Avg. 2.3 days</span>
+      </div>
+
+      <div class="card stat">
+        <div class="stat-header">
+          <span>Completed Today</span>
+          <div class="icon-box green"><i class="fas fa-check-circle"></i></div>
+        </div>
+        <div class="value">5</div>
+        <span class="status success"><i class="fas fa-bullseye"></i> Target: 95</span>
+      </div>
+
+      <div class="card stat">
+        <div class="stat-header">
+          <span>Active Technicians</span>
+          <div class="icon-box purple"><i class="fas fa-user-friends"></i></div>
+        </div>
+        <div class="value">24</div>
+        <span class="status info"><i class="fas fa-user-md"></i> 8 on duty now</span>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+     <div class="row">
+  <div class="chart-card donut-chart" style="flex: 0 0 60%;">
+    <h3>Tests by Category</h3>
+    <canvas baseChart
+            [data]="doughnutChartData"
+            [options]="doughnutChartOptions"
+            [type]="'doughnut'">
+    </canvas>
+  </div>
+  <div class="chart-card" style="flex: 1;">
+    <h3>Daily Test Trends</h3>
+    <canvas baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            [type]="'line'">
+    </canvas>
+  </div>
+</div>
+      <div class="row">
+        <div class="chart-card">
+          <h3>Technician Performance</h3>
+          <canvas baseChart
+                  [data]="barChartData"
+                  [options]="barChartOptions"
+                  [type]="'bar'">
+          </canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Most Requested Tests</h3>
+       
+<div class="scrollable-card">
+  
+  <ul class="test-list">
+   <ul class="test-list">
+  <li><span class="icon red">🩸</span><div><strong>Blood Test</strong><br /><small>BLD</small></div><b>3</b></li>
+  <li><span class="icon yellow">🧪</span><div><strong>Urine Test</strong><br /><small>URN</small></div><b>2</b></li>
+  <li><span class="icon blue">🩻</span><div><strong>X-Ray</strong><br /><small>XRAY</small></div><b>1</b></li>
+  <li><span class="icon red">🧬</span><div><strong>CBC</strong><br /><small>CBC</small></div><b>2,220</b></li>
+  <li><span class="icon yellow">🧫</span><div><strong>Liver Function Test</strong><br /><small>LFT</small></div><b>1,765</b></li>
+  <li><span class="icon green">🧪</span><div><strong>Fasting Blood Sugar</strong><br /><small>FBS</small></div><b>1,423</b></li>
+  <li><span class="icon green">🍚</span><div><strong>Post Prandial / RBS</strong><br /><small>PPBS/RBS</small></div><b>1,298</b></li>
+  <li><span class="icon purple">🔬</span><div><strong>T3 Total</strong><br /><small>T3</small></div><b>958</b></li>
+  <li><span class="icon purple">🔬</span><div><strong>T4 Total</strong><br /><small>T4</small></div><b>910</b></li>
+  <li><span class="icon purple">🧠</span><div><strong>Thyroid Stimulating Hormone</strong><br /><small>TSH</small></div><b>1,115</b></li>
+  <li><span class="icon green">🧪</span><div><strong>FBS</strong><br /><small>FBS</small></div><b>1,312</b></li>
+  <li><span class="icon green">🧪</span><div><strong>PPBS</strong><br /><small>PPBS</small></div><b>1,270</b></li>
+  <li><span class="icon green">🧪</span><div><strong>RBS</strong><br /><small>RBS</small></div><b>1,195</b></li>
+  <li><span class="icon yellow">🧪</span><div><strong>Lipid Profile</strong><br /><small>LIPID</small></div><b>1,900</b></li>
+  <li><span class="icon gray">🧪</span><div><strong>Creatinine</strong><br /><small>CRT</small></div><b>1,002</b></li>
+  <li><span class="icon red">🧬</span><div><strong>Complete Blood Picture</strong><br /><small>CBP</small></div><b>2,010</b></li>
+  <li><span class="icon purple">🧠</span><div><strong>Thyroid Profile</strong><br /><small>THY</small></div><b>1,432</b></li>
+  <li><span class="icon blue">🧪</span><div><strong>HbA1c</strong><br /><small>HbA1c</small></div><b>1,055</b></li>
+  <li><span class="icon green">🧪</span><div><strong>FBBS</strong><br /><small>FBBS</small></div><b>880</b></li>
+  <li><span class="icon yellow">🧪</span><div><strong>Random</strong><br /><small>RND</small></div><b>776</b></li>
+  <li><span class="icon blue">🌞</span><div><strong>Vitamin D</strong><br /><small>Vit D</small></div><b>889</b></li>
+  <li><span class="icon blue">💊</span><div><strong>Vitamin B12</strong><br /><small>Vit B12</small></div><b>765</b></li>
+</ul>
+  </ul>
+</div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+ -->

@@ -1,0 +1,138 @@
+/* Fullscreen background */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden; /* 🚫 Hide scrollbars */
+}
+
+.background {
+  width: 100vw;
+  height: 100vh;
+  background: url('/assets/images/labbackground.png') no-repeat center center fixed;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+}
+
+
+
+/* Main container */
+.container {
+  width: 100%;
+  max-width: 1100px;
+  background-color: rgba(255, 255, 255, 0.95); /* Semi-transparent white */
+  padding: 40px 30px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    max-height: 90vh;
+  overflow: auto;
+}
+
+/* Optional overlay (acts like wrapper for content) */
+.overlay {
+  width: 100%;
+}
+
+/* Header: Logo + Title */
+header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+  justify-content: center;
+}
+
+.logo {
+  height: 123px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+}
+
+header h1 span {
+  display: block;
+  font-size: 16px;
+  color: #777;
+  margin-top: 5px;
+}
+
+/* Grid of cards */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 30px;
+}
+
+/* Card styles */
+.card {
+  background: linear-gradient(135deg, #5c6bc0, #512da8);
+  padding: 30px 20px;
+  border-radius: 16px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Icon inside card */
+.card-icon {
+  font-size: 36px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* Text inside card */
+.card-text {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Individual card colors (optional) */
+.card-add {
+  background: linear-gradient(135deg, #28a745, #218838);
+}
+
+.card-view {
+  background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.card-stats {
+  background: linear-gradient(135deg, #ffc107, #e0a800);
+  color: #333;
+}
+
+.card-settings {
+  background: linear-gradient(135deg, #6c757d, #5a6268);
+}
+
+.logo {
+width: 278px;
+height: 94px;
+object-fit: contain;
+
+margin: 0 auto;
+padding: 0;
+}
+.emoji {
+  font-size: 2.5rem;  /* 🔥 increase emoji size */
+  vertical-align: middle;
+  margin-right: 5px;
+}

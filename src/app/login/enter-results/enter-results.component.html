@@ -1,0 +1,45 @@
+<div class="report-container" *ngIf="report">
+  <div class="header">
+    <p><b>Patient Name:</b> {{ report.patientName }}</p>
+    <p><b>Date:</b> {{ currentDate }}</p>
+    <p><b>Patient ID:</b> {{ report.patientId }}</p>
+  </div>
+<table class="results-table">
+  <thead>
+    <tr>
+      <th>Test Name</th>
+      <th>Result</th>
+      <th>Units</th>
+      <th>Normal Range</th>
+   <!--   <th>Notes</th>-->
+    </tr>
+  </thead>
+  <tbody>
+<tr *ngFor="let test of report.tests">
+  <td>{{ test.testName }}</td>
+  <td><input type="text" [(ngModel)]="test.result" /></td>
+  <td>{{ test.unit }}</td>
+  <td>{{ test.range }}</td>
+</tr>
+
+
+ <!-- <td><input type="text" [(ngModel)]="test.notes" /></td>-->
+
+  </tbody>
+</table>
+
+  <div class="doctor-comments">
+    <label>Doctor's Comments:</label>
+    <textarea [(ngModel)]="doctorComments" rows="3" placeholder="Enter comments..."></textarea>
+  </div>
+
+  <div class="doctor-signature">
+    <label>Doctor Name:</label>
+    <input type="text" [(ngModel)]="doctorName" placeholder="Dr. Name" />
+  </div>
+
+  <div class="actions">
+    <button (click)="saveResults()">💾 Save Results</button>
+    <button (click)="downloadPDF()">📥 Download Report as PDF</button>
+  </div>
+</div>

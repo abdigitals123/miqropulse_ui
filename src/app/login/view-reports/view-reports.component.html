@@ -1,0 +1,86 @@
+<div class="records-container">
+  <button class="back-btn" routerLink="/add-report">➕ Add New Report</button>
+
+  <h1 class="records-title">Patient Test Reports</h1>
+
+  <!-- 🔹 Date Filters -->
+  <div class="toolbar">
+    <input type="text" placeholder="Search by Name, ID or Mobile..." class="search-input" [(ngModel)]="searchText" />
+
+    <!-- ✅ Date Filters -->
+    <input type="date" [(ngModel)]="fromDate" (change)="applyDateFilter()" />
+    <input type="date" [(ngModel)]="toDate" (change)="applyDateFilter()" />
+
+    <button class="refresh-btn" (click)="fetchReports()">🔄 Refresh</button>
+  </div>
+
+
+  <div class="table-container">
+    <table class="records-table">
+      <thead>
+        <tr>
+          <th>Patient Name</th>
+          <th>Patient ID</th>
+          <th>Mobile Number</th>
+          <th>Test Date</th>
+          <th>Test Time</th>
+          <th>Test Type</th>
+          <th>Test Name</th>
+          <th>Total Visits</th> <!-- ✅ New Column -->
+          <th>Offer</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let report of filteredReports()" class="table-row">
+          <td class="patientname">{{ getPatientName(report) }}</td>
+          <td>{{ report.patientId }}</td>
+          <td>{{ report.contactNumber }}</td>
+          <td>{{ formatDate(report.entryDate) }}</td>
+          <td>{{ formatTime(report.sampleDateTime) }}</td>
+          <td>{{ report.sampleType }}</td>
+          <td>{{ report.test_name }}</td>
+
+          
+    <!-- ✅ Total Visits -->
+    <td>
+      <span class="badge bg-primary">{{ report.totalVisits || 1 }}</span>
+    </td>
+
+    <!-- ✅ Offer Applied -->
+    <td>
+      <span *ngIf="report.discountApplied" class="badge bg-success">
+        Offer Applied ({{ report.discountPercent }}%)
+      </span>
+      <span *ngIf="!report.discountApplied" class="badge bg-secondary">
+        No Offer
+      </span>
+    </td>
+
+          <td class="actions-cell">
+            <button class="action-btn enter-results" (click)="enterResults(report.id)">
+              📝 Enter Results
+            </button>
+            <button class="action-btn view-report" (click)="viewReport(report.id)">
+              👁️ View Report
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="reports.length === 0 && !loading" class="no-data">
+      <p>
+        No reports found. <a routerLink="/add-report">Add your first report</a>
+      </p>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      <p>⏳ Loading reports...</p>
+    </div>
+  </div>
+
+  <button class="back-btn-bottom" routerLink="/dashboard">
+    🏠 Back to Dashboard
+  </button>
+</div>

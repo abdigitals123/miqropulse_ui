@@ -1,0 +1,253 @@
+/* Container styling */
+.records-container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 25px;
+  background: linear-gradient(145deg, #f8f9fa, #ffffff);
+  border-radius: 15px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  animation: fadeIn 0.8s ease;
+}
+
+/* Title */
+.records-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #343a40;
+  margin-bottom: 30px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* ✅ Table Container with Scroll */
+.table-container {
+  max-height: 500px; /* ✅ Set height for scroll */
+  overflow-y: auto;
+  overflow-x: auto;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  transition: transform 0.3s ease;
+}
+
+.table-container:hover {
+  transform: scale(1.01);
+}
+
+/* Table styling */
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1100px;
+  font-size: 1rem;
+}
+
+/* ✅ Sticky Header */
+.records-table th {
+  position: sticky;
+  top: 0;
+  background-color: #0d6efd;
+  color: #ffffff;
+  z-index: 2;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* Table cells */
+.records-table th,
+.records-table td {
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 1px solid #dee2e6;
+  white-space: nowrap;
+}
+
+.records-table tr:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+.records-table tr:hover {
+  background-color: #e9ecef;
+  cursor: pointer;
+}
+
+.records-table td {
+  color: #495057;
+}
+
+/* ✅ Fix for long text */
+.patientname {
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.records-table td:nth-child(7) {
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ✅ Toolbar */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: box-shadow 0.3s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+}
+
+/* Refresh Button */
+.refresh-btn {
+  background-color: #0d6efd;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.refresh-btn:hover {
+  background-color: #0b5ed7;
+}
+
+/* ✅ Actions */
+.actions-cell {
+  display: flex;
+  gap: 10px;
+}
+
+.action-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.enter-results {
+  background-color: #198754;
+  color: #ffffff;
+}
+
+.enter-results:hover {
+  background-color: #157347;
+  transform: translateY(-2px);
+}
+
+.view-report {
+  background-color: #0d6efd;
+  color: #ffffff;
+}
+
+.view-report:hover {
+  background-color: #0b5ed7;
+  transform: translateY(-2px);
+}
+
+/* ✅ Badges for Total Visits & Offer */
+.badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.bg-primary {
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+.bg-success {
+  background-color: #198754;
+  color: #fff;
+}
+
+.bg-secondary {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+/* ✅ Back buttons */
+.back-btn,
+.back-btn-bottom {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 10px 20px;
+  background-color: #6c757d;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover,
+.back-btn-bottom:hover {
+  background-color: #495057;
+  transform: scale(1.05);
+}
+
+/* ✅ No data styling */
+.no-data {
+  text-align: center;
+  margin-top: 20px;
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+.no-data a {
+  color: #0d6efd;
+  text-decoration: underline;
+}
+
+.no-data a:hover {
+  text-decoration: none;
+}
+
+/* ✅ Loading styling */
+.loading {
+  text-align: center;
+  color: #0d6efd;
+  font-size: 1.2rem;
+  margin-top: 20px;
+  font-weight: 500;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

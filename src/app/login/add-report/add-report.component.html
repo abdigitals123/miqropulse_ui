@@ -1,0 +1,258 @@
+<div class="billing-container">
+  <!-- Header with logo and title -->
+  <header class="billing-header">
+    <img src="/assets/images/screen.png" alt="Hospital Logo" class="hospital-logo" />
+
+  </header>
+
+  <!-- Main Form Section -->
+  <main class="billing-form-box">
+    <h2>Add New Patient Report</h2>
+    <form (ngSubmit)="onSubmit()">
+
+      <!-- 📌 Patient Information Section -->
+      <section class="form-section">
+        <h3>Patient Information</h3>
+
+
+
+        <div class="form-grid">
+          <!-- Entry Date -->
+          <div>
+            <label for="entryDate">Entry Date *</label>
+            <input type="date" [(ngModel)]="reportData.entryDate" name="entryDate" id="entryDate" required
+              [max]="today" />
+
+          </div>
+
+
+          <!-- Patient Name -->
+          <div>
+            <label for="patientName">Patient Name *</label>
+            <input type="text" [(ngModel)]="reportData.patientName" name="patientName" id="patientName"
+              placeholder="Full Name" required />
+          </div>
+
+          <!-- Patient ID -->
+          <div>
+            <label for="patientId">Patient ID *</label>
+            <div class="patient-id-group">
+              <input type="text" [(ngModel)]="reportData.patientId" name="patientId" id="patientId"
+                placeholder="Auto-generated" readonly required />
+              <button type="button" class="btn-secondary" (click)="generatePatientId()" [disabled]="generatingId">
+                {{ generatingId ? 'Generating...' : 'Regenerate ID' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label for="gender">Gender *</label>
+            <select [(ngModel)]="reportData.gender" name="gender" id="gender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <!-- Age -->
+          <div>
+            <label for="age">Age *</label>
+            <input type="number" [(ngModel)]="reportData.age" name="age" id="age" placeholder="Years" min="1" max="120"
+              required />
+          </div>
+
+          <!-- Contact Number -->
+          <div>
+            <label for="contactNumber">Contact Number *</label>
+            <input type="tel" [(ngModel)]="reportData.contactNumber" name="contactNumber" id="contactNumber"
+              placeholder="+91..." required />
+          </div>
+
+          <!-- Address -->
+          <div class="full-width">
+            <label for="address">Address *</label>
+            <textarea [(ngModel)]="reportData.address" name="address" id="address" placeholder="Full Address" rows="2"
+              required></textarea>
+          </div>
+        </div>
+      </section>
+      <!-- Email (Optional) -->
+      <div>
+        <label for="email">Email (Optional)</label>
+        <input type="email" [(ngModel)]="reportData.email" name="email" id="email" placeholder="example@mail.com" />
+      </div>
+
+
+      <!-- 📌 Test Selection Section -->
+      <section class="form-section">
+        <h3>Test & Sample Details</h3>
+        <div class="form-grid">
+          <!-- Test Name -->
+          <div>
+
+
+            <!-- Test Name Dropdown -->
+            <label for="testName">Test Name *</label>
+            <select [(ngModel)]="testName" name="testName" id="testName" (change)="onTestChange()">
+              <option value="">Select Test</option>
+              <option *ngFor="let test of availableTests" [value]="test">{{ test }}</option>
+            </select>
+
+            <!-- Show when 'Other' is selected -->
+            <div *ngIf="showCustomTestInput">
+              <label for="customTestName">Enter Custom Test Name:</label>
+              <input type="text" [(ngModel)]="customTestName" name="customTestName" id="customTestName"
+                placeholder="Type test name" />
+
+              <label for="customTestAmount">Enter Amount (₹):</label>
+              <input type="number" [(ngModel)]="customTestAmount" name="customTestAmount" id="customTestAmount"
+                placeholder="Enter amount" min="1" />
+
+              <button type="button" (click)="addCustomTest()">Add</button>
+            </div>
+
+            <!-- Show Selected Tests 
+<div *ngIf="selectedTests.length > 0">
+  <h4>Selected Tests:</h4>
+  <ul>
+    <li *ngFor="let t of selectedTests; let i = index">
+      {{ t.testName }} - ₹{{ t.testAmount }}
+      <button type="button" (click)="removeTest(i)">Remove</button>
+    </li>
+  </ul>
+
+  <div>
+    <strong>Total Amount: ₹{{ totalAmount }}</strong>
+  </div>
+</div>
+-->
+          </div>
+
+          <!-- Sample Date & Time -->
+          <div>
+            <label for="sampleDateTime">Sample Date & Time *</label>
+            <input type="datetime-local" [(ngModel)]="reportData.sampleDateTime" name="sampleDateTime"
+              id="sampleDateTime" required [max]="currentDateTime" />
+          </div>
+
+
+          <!-- Sample Type -->
+          <div>
+            <label for="sampleType">Sample Type *</label>
+            <select [(ngModel)]="sampleType" name="sampleType" id="sampleType" (change)="addSampleType()" required>
+              <option value="">Select Type</option>
+              <option *ngFor="let type of sampleTypes" [value]="type">{{ type }}</option>
+              <ul>
+                <li *ngFor="let type of selectedSampleTypes; let i = index">
+                  {{ type }}
+                  <button type="button" class="btn-secondary" (click)="removeSampleType(i)">Remove</button>
+                </li>
+              </ul>
+            </select>
+          </div>
+
+          <!-- Referred By -->
+          <div>
+            <label for="referredBy">Referred By *</label>
+            <select [(ngModel)]="reportData.referredBy" name="referredBy" id="referredBy" required
+              (change)="onReferredByChange()">
+              <option value="">Select Source</option>
+              <option value="Self">Self</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Healthcare Provider">Healthcare Provider</option>
+              <option value="Lab">Lab</option>
+            </select>
+          </div>
+
+          <!-- ✅ Doctor Fields -->
+          <div *ngIf="showDoctorFields" class="doctor-fields">
+            <label>Doctor Name *</label>
+            <input type="text" [(ngModel)]="reportData.refdoctorName" name="refdoctorName">
+            <label>Hospital Name *</label>
+            <input type="text" [(ngModel)]="reportData.hospitalName" name="hospitalName">
+          </div>
+
+          <!-- ✅ Healthcare Provider -->
+          <div *ngIf="showHealthcareFields" class="healthcare-fields">
+            <label>Healthcare Provider Name *</label>
+            <input type="text" [(ngModel)]="reportData.healthcareProvider" name="healthcareProvider">
+          </div>
+
+          <!-- ✅ Lab Fields -->
+          <div *ngIf="showLabFields" class="lab-fields">
+
+            <label>Lab Person Name *</label>
+            <input type="text" [(ngModel)]="reportData.labPerson" name="labPerson">
+          </div>
+
+
+          <!-- Lab Name Input - shown only if 'Lab' is selected -->
+          <div *ngIf="reportData.referredBy === 'Lab'">
+            <label for="labName">Enter Lab Name *</label>
+            <input type="text" [(ngModel)]="reportData.labName" name="labName" id="labName" placeholder="Lab Name"
+              required />
+          </div>
+
+          <!-- Payment Info -->
+          <div class="form-grid">
+            <!-- Amount Paid -->
+            <div>
+              <label for="amountPaid">Amount Paid (₹) *</label>
+              <input type="number" id="amountPaid" name="amountPaid" [(ngModel)]="reportData.amountPaid"
+                (input)="updateDueAmount()" min="0" required />
+            </div>
+
+            <!-- Due Amount -->
+            <div>
+              <label for="amountDue">Amount Due (₹)</label>
+              <input type="number" id="amountDue" name="amountDue" [(ngModel)]="reportData.amountDue" readonly />
+            </div>
+          </div>
+
+        </div>
+        <div>
+          <strong>Total Amount: ₹{{ totalAmount }}</strong>
+
+        </div>
+        <!-- Selected Tests -->
+        <div *ngIf="selectedTests.length > 0" class="selected-items">
+          <h4>Selected Tests:</h4>
+          <ul>
+            <li *ngFor="let test of selectedTests; let i = index">
+              {{ test.testName }} - ₹{{ test.testAmount }}
+              <button type="button" class="btn-secondary" (click)="removeTest(i)">Remove</button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Selected Sample Types -->
+        <div *ngIf="selectedSampleTypes.length > 0" class="selected-items">
+          <h4>Selected Sample Types:</h4>
+          <ul>
+            <li *ngFor="let type of selectedSampleTypes; let i = index">
+              {{ type }}
+              <button type="button" class="btn-secondary" (click)="removeSampleType(i)">Remove</button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+
+      <!-- 📌 Submit Button -->
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Submitted...' : 'save Report' }}
+      </button>
+
+
+      <!-- ✅ Generate Bill Button -->
+      <div *ngIf="billReady" class="generate-bill-box">
+        <button type="button" class="btn-generate" (click)="generateBill()">
+          🧾 Generate Bill
+        </button>
+      </div>
+
+    </form>
+  </main>
+</div>

@@ -1,0 +1,61 @@
+<div class="bill-container" *ngIf="report">
+<h1>Miqropulse Lab Bill</h1>
+
+<div class="patient-details-card">
+  <div class="patient-row">
+    <div class="label">Patient Name:</div>
+    <div class="value">{{ report.patientName }}</div>
+  </div>
+  <div class="patient-row">
+    <div class="label">Patient ID:</div>
+    <div class="value">{{ report.patientId }}</div>
+  </div>
+  <div class="patient-row">
+    <div class="label">Entry Date:</div>
+    <div class="value">{{ report.entryDate | date:'dd-MM-yyyy' }}</div>
+  </div>
+  <div class="patient-row">
+    <div class="label">Contact:</div>
+    <div class="value">{{ report.contactNumber }}</div>
+  </div>
+  <div class="patient-row">
+    <div class="label">Sample Type:</div>
+    <div class="value">{{ report.sampleType }}</div>
+  </div>
+</div>
+
+
+  <!-- ✅ Test Details Table -->
+  <p><strong>Tests:</strong></p>
+  <table class="invoice-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Test Name</th>
+        <th>Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+ <tr *ngFor="let test of report.tests; let i = index">
+  <td>{{ i + 1 }}</td>
+  <td>{{ test.testName }}</td>
+  <td>{{ test.testAmount }}</td>
+</tr>
+
+    </tbody>
+  </table>
+
+<!--
+  <p class="total"><strong>Total Amount:</strong> ₹{{ report.testAmount }}</p>
+  -->
+<p class="total"><strong>Amount Paid:</strong> ₹{{ report.amountPaid || 0 }}</p>
+
+<p class="total" *ngIf="(report.amountDue || (report.testAmount - (report.amountPaid || 0))) > 0">
+  <strong>Amount Due:</strong> ₹{{ report.amountDue || (report.testAmount - (report.amountPaid || 0)) }}
+</p>
+  <!-- ✅ View & Print Buttons -->
+  <div class="button-group">
+    <button class="btn-view" routerLink="/dashboard">📄 Go To Dashboard</button>
+    <button class="btn-print" (click)="printBill()">🖨️ Print Invoice</button>
+  </div>
+</div>
