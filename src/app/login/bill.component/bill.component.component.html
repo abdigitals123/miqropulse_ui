@@ -1,0 +1,53 @@
+<!-- Print Bill Template -->
+<div class="max-w-md mx-auto bg-white p-6">
+  <div class="text-center mb-4">
+    <h2 class="text-xl font-bold">PharmaCare Pro</h2>
+    <p class="text-sm">{{ branchName }}</p>
+    <p class="text-sm">123 Medical Street, City - 123456</p>
+    <p class="text-sm">Phone: +91 98765 43210</p>
+    <p class="text-sm">GST: 12ABCDE3456F7G8</p>
+  </div>
+
+  <hr class="my-4">
+
+  <div class="mb-4">
+    <p><strong>Bill No:</strong> {{ billNo }}</p>
+    <p><strong>Date:</strong> {{ billDate }}</p>
+    <p><strong>Customer:</strong> {{ customerName }}</p>
+    <p><strong>Phone:</strong> {{ customerPhone }}</p>
+  </div>
+
+  <hr class="my-4">
+
+  <table class="w-full text-sm mb-4">
+    <thead>
+      <tr class="border-b">
+        <th class="text-left py-1">Item</th>
+        <th class="text-center py-1">Qty</th>
+        <th class="text-right py-1">Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of items">
+        <td>{{ item.name }}</td>
+        <td class="text-center">{{ item.qty }}</td>
+        <td class="text-right">₹{{ item.price * item.qty | number:'1.2-2' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="my-4">
+
+  <div class="text-right">
+    <p><strong>Subtotal: ₹{{ subtotal | number:'1.2-2' }}</strong></p>
+    <p><strong>Discount: ₹{{ discount | number:'1.2-2' }}</strong></p>
+    <p><strong>GST: ₹{{ gst | number:'1.2-2' }}</strong></p>
+    <p class="text-lg"><strong>Total: ₹{{ total | number:'1.2-2' }}</strong></p>
+  </div>
+
+  <div class="text-center mt-6 text-sm">
+    <p>Thank you for your business!</p>
+    <p>For queries, call: +91 98765 43210</p>
+  </div>
+</div>
+

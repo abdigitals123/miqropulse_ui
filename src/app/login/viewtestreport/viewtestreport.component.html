@@ -85,6 +85,14 @@
       </table>
     </div>
 
+    <!-- 🖋️ Doctor's Stamp -->
+<div class="doctor-stamp">
+  <p>Dr. {{ report?.doctorName || 'John Doe, MD' }}</p>
+  <p><em>{{ report?.doctorComments || 'Certified Pathologist & Lab Director' }}</em></p>
+  <img *ngIf="report?.doctorStampUrl" [src]="report.doctorStampUrl" alt="Doctor Stamp" class="stamp-image" />
+</div>
+
+
     <!-- 🖋️ Footer -->
     <div class="footer">
       <p>Date: {{ formatDate(report?.entryDate) }}</p>

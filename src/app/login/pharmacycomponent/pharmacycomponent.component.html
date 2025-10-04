@@ -1,0 +1,643 @@
+<!-- Header -->
+<header class="bg-blue-600 text-white shadow-lg no-print">
+  <div class="flex items-center justify-between px-6 py-4">
+    <div class="flex items-center space-x-4">
+      <button class="lg:hidden" (click)="toggleSidebar()">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-pills text-2xl"></i>
+        <h1 class="text-xl font-bold">PharmaCare</h1>
+      </div>
+    </div>
+    <div class="flex items-center space-x-4">
+      <div class="hidden md:flex items-center space-x-2 bg-blue-700 px-3 py-2 rounded-lg">
+        <i class="fas fa-store text-sm"></i>
+        <span class="text-sm">{{ branchName }}</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <i class="fas fa-user-circle text-xl"></i>
+        <span class="hidden md:inline text-sm">{{ userDisplay }}</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="flex">
+  <!-- Sidebar -->
+  <aside
+    class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 no-print"
+    [class.-translate-x-full]="!sidebarOpen()" [class.translate-x-0]="sidebarOpen()" [class.lg\:translate-x-0]="true">
+    <nav class="mt-8">
+      <div class="px-4 space-y-2">
+        <button (click)="showSection('dashboard')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('dashboard')}">
+          <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+        </button>
+        <button (click)="showSection('inventory')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('inventory')}">
+          <i class="fas fa-boxes"></i><span>Inventory</span>
+        </button>
+        <button (click)="showSection('prescriptions')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('prescriptions')}">
+          <i class="fas fa-prescription"></i><span>Prescriptions</span>
+        </button>
+        <button (click)="showSection('patients')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('patients')}">
+          <i class="fas fa-users"></i><span>Patients</span>
+        </button>
+        <button (click)="showSection('billing')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('billing')}">
+          <i class="fas fa-cash-register"></i><span>Billing & POS</span>
+        </button>
+        <button (click)="showSection('suppliers')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('suppliers')}">
+          <i class="fas fa-truck"></i><span>Suppliers</span>
+        </button>
+        <button (click)="showSection('reports')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('reports')}">
+          <i class="fas fa-chart-bar"></i><span>Reports</span>
+        </button>
+        <button (click)="showSection('compliance')"
+          class="nav-btn w-full flex items-center space-x-3 px-4 py-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          [ngClass]="{'bg-blue-50 text-blue-600': isActive('compliance')}">
+          <i class="fas fa-shield-alt"></i><span>Compliance</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 lg:ml-0">
+    <!-- DASHBOARD -->
+    <section *ngIf="currentSection() === 'dashboard'" class="section-content p-6 fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Dashboard</h2>
+        <p class="text-gray-600">Welcome to PharmaCare Pro - Your complete pharmacy management solution</p>
+      </div>
+
+      <!-- Alert Bar -->
+      <div id="alertBar"
+        class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg alert-blink animate-in"
+        *ngIf="urgentExpiringCount() || urgentLowStockCount()">
+        <div class="flex items-center">
+          <i class="fas fa-exclamation-triangle mr-3"></i>
+          <div>
+            <p class="font-semibold">Urgent Alerts</p>
+            <p class="text-sm">
+              {{ urgentExpiringCount() }} medicines expiring within 30 days •
+              {{ urgentLowStockCount() }} items low in stock
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Stats Cards (DB-bound) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Today's Sales (from /reports/sales/summary) -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Today's Sales</p>
+              <p class="text-2xl font-bold text-green-600">
+                ₹{{ dashboardTodaySales() | number:'1.0-0' }}
+              </p>
+            </div>
+            <i class="fas fa-rupee-sign text-3xl text-green-500"></i>
+          </div>
+        </div>
+
+        <!-- Total Inventory (sum of all units in stock) -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Total Inventory</p>
+              <p class="text-2xl font-bold text-blue-600">
+                {{ totalInventoryUnits() | number }}
+              </p>
+            </div>
+            <i class="fas fa-boxes text-3xl text-blue-500"></i>
+          </div>
+        </div>
+
+        <!-- Near Expiry (≤ 30 days, computed from medicines list) -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Near Expiry (30 days)</p>
+              <p class="text-2xl font-bold text-purple-600">
+                {{ nearExpiryCount() }}
+              </p>
+            </div>
+            <i class="fas fa-prescription text-3xl text-purple-500"></i>
+          </div>
+        </div>
+
+        <!-- Active Patients (from patients list) -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Active Patients</p>
+              <p class="text-2xl font-bold text-orange-600">
+                {{ activePatientsCount() | number }}
+              </p>
+            </div>
+            <i class="fas fa-users text-3xl text-orange-500"></i>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Quick Actions & Recent Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <!-- New Sale button -->
+            <button type="button"
+              class="flex flex-col items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+              [routerLink]="['/sales']">
+              <i class="fas fa-plus-circle text-2xl text-blue-600 mb-2"></i>
+              <span class="text-sm font-medium">New Sale</span>
+            </button>
+
+           <button
+  type="button"
+  class="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
+  [routerLink]="['/addmedicine']">
+  <i class="fas fa-pills text-2xl text-green-600 mb-2"></i>
+  <span class="text-sm font-medium">Add Medicine</span>
+</button>
+<button
+  [routerLink]="['/newcustomer']"
+  class="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+  <i class="fas fa-user-plus text-2xl text-purple-600 mb-2"></i>
+  <span class="text-sm font-medium">New Customers</span>
+</button>
+<button (click)="goToSalesReports()"
+  class="flex flex-col items-center p-4 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
+  <i class="fas fa-chart-line text-2xl text-orange-600 mb-2"></i>
+  <span class="text-sm font-medium">View Reports</span>
+</button>
+
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+
+          <div class="space-y-3" *ngIf="recentActivity().length; else noActivity">
+            <div *ngFor="let a of recentActivity(); trackBy: trackByIdx; let i = index"
+              class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+              <i [class]="iconClass(a.type)"></i>
+              <div class="flex-1">
+                <p class="text-sm font-medium">{{ a.title }}</p>
+                <p class="text-xs text-gray-500">{{ timeAgo(a.at) }}</p>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noActivity>
+            <div class="p-3 text-sm text-gray-500 bg-gray-50 rounded-lg">
+              No recent activity yet.
+            </div>
+          </ng-template>
+        </div>
+
+
+
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+ 
+    <!-- PRESCRIPTIONS -->
+    <section *ngIf="currentSection() === 'prescriptions'" class="section-content p-6 fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Prescription Management</h2>
+        <p class="text-gray-600">Process prescriptions, validate dosages, and track controlled substances</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h3 class="text-lg font-semibold mb-4">New Prescription</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Patient ID/Name</label>
+            <input type="text" placeholder="Search patient..."
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor Name</label>
+            <input type="text" placeholder="Enter doctor name..."
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+          </div>
+        </div>
+        <div class="mt-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Prescription Image Upload</label>
+          <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+            <p class="text-gray-500">Drag and drop prescription image or click to browse</p>
+            <input #prescriptionUpload type="file" accept="image/*" class="hidden" (change)="onPrescriptionUpload()">
+            <button (click)="prescriptionUpload.click()"
+              class="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              Browse Files
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h3 class="text-lg font-semibold mb-4">Prescription Items</h3>
+        <div class="space-y-4">
+          <div *ngFor="let it of prescriptionItems; let idx = index"
+            class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border border-gray-200 rounded-lg">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Medicine</label>
+              <input type="text" placeholder="Search medicine..."
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Dosage</label>
+              <input type="text" placeholder="e.g., 1 tablet"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Frequency</label>
+              <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <option>Once daily</option>
+                <option>Twice daily</option>
+                <option>Three times daily</option>
+                <option>As needed</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="button" (click)="removePrescriptionItem(idx)"
+                class="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button (click)="addPrescriptionItem()"
+          class="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+          <i class="fas fa-plus mr-2"></i>Add Medicine
+        </button>
+        <button (click)="validatePrescription()"
+          class="mt-4 ml-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+          <i class="fas fa-check mr-2"></i>Validate Prescription
+        </button>
+      </div>
+    </section>
+
+    <!-- PATIENTS -->
+     
+    
+
+    <!-- BILLING -->
+
+
+
+
+
+
+
+    <!-- SUPPLIERS -->
+    <section *ngIf="currentSection() === 'suppliers'" class="section-content p-6 fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Supplier Management</h2>
+        <p class="text-gray-600">Manage suppliers and purchase orders</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold">Suppliers</h3>
+          <button (click)="openAddSupplierModal()"
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <i class="fas fa-plus mr-2"></i>Add Supplier
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier Name
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">GST No.</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Order
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let s of suppliers()">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ s.name }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ s.contact }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ s.gst }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ s.last_order }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button (click)="editSupplier(s.id)" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                  <button (click)="deleteSupplier(s.id)" class="text-red-600 hover:text-red-900">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold">Purchase Orders</h3>
+          <button (click)="createPurchaseOrder()"
+            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+            <i class="fas fa-plus mr-2"></i>New Purchase Order
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PO Number
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supplier</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let po of purchaseOrders()">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ po.id }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ po.supplier }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ po.date }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₹{{ po.amount | number:'1.0-0' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="px-2 py-1 text-xs font-semibold rounded-full"
+                    [ngClass]="po.status === 'Delivered' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'">
+                    {{ po.status }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button (click)="viewPO(po.id.toString())"
+                    class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                  <button (click)="editPO(po.id)" class="text-green-600 hover:text-green-900">Edit</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+ 
+
+    <!-- COMPLIANCE -->
+    <section *ngIf="currentSection() === 'compliance'" class="section-content p-6 fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Regulatory Compliance</h2>
+        <p class="text-gray-600">Ensure compliance with Indian drug regulations and maintain audit trails</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-800">Drug License</h3>
+              <p class="text-green-600 text-sm">Valid until Dec 2024</p>
+            </div>
+            <i class="fas fa-certificate text-3xl text-green-500"></i>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-800">GST Registration</h3>
+              <p class="text-green-600 text-sm">Active & Compliant</p>
+            </div>
+            <i class="fas fa-file-invoice text-3xl text-blue-500"></i>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-800">Audit Trail</h3>
+              <p class="text-gray-600 text-sm">All transactions logged</p>
+            </div>
+            <i class="fas fa-shield-alt text-3xl text-purple-500"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+        <h3 class="text-lg font-semibold mb-4">Controlled Substances Tracking</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Medicine</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Schedule</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last
+                  Dispensed</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Tramadol 50mg</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Schedule H1</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">45 units</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2 hours ago</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button class="text-blue-600 hover:text-blue-900">View Log</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Alprazolam 0.5mg</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Schedule H1</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">23 units</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">1 day ago</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button class="text-blue-600 hover:text-blue-900">View Log</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <h3 class="text-lg font-semibold mb-4">Regulatory Reports</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button (click)="generateRegulatoryReport('monthly')"
+            class="p-4 border border-gray-300 rounded-lg hover:bg-gray-50 text-left">
+            <h4 class="font-semibold">Monthly Drug Control Report</h4>
+            <p class="text-sm text-gray-600">Required monthly submission to Drug Control Department</p>
+          </button>
+          <button (click)="generateRegulatoryReport('audit')"
+            class="p-4 border border-gray-300 rounded-lg hover:bg-gray-50 text-left">
+            <h4 class="font-semibold">Audit Trail Report</h4>
+            <p class="text-sm text-gray-600">Complete transaction history for compliance audits</p>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modals -->
+
+
+
+<!-- Add Medicine Modal -->
+<div class="fixed inset-0 bg-black bg-opacity-50 z-50" *ngIf="addMedicineOpen()">
+  <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold">Add New Medicine</h3>
+          <button (click)="closeAddMedicineModal()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        <form (ngSubmit)="addMedicineFromForm($event)" #addMedForm="ngForm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Medicine Name *</label>
+              <input type="text" name="medicineName" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Generic Name</label>
+              <input type="text" name="genericName"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Batch Number *</label>
+              <input type="text" name="batchNumber" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Expiry Date *</label>
+              <input type="date" name="expiryDate" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Quantity *</label>
+              <input type="number" name="quantity" required min="1"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Unit Price (₹) *</label>
+              <input type="number" name="unitPrice" required min="0" step="0.01"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">MRP (₹) *</label>
+              <input type="number" name="mrp" required min="0" step="0.01"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Supplier</label>
+              <select name="supplier"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <option value="">Select Supplier</option>
+                <option value="MedSupply Co.">MedSupply Co.</option>
+                <option value="PharmaDist Ltd.">PharmaDist Ltd.</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Barcode/QR Code</label>
+              <input type="text" name="barcode"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+          <div class="flex justify-end space-x-4 mt-6">
+            <button type="button" (click)="closeAddMedicineModal()"
+              class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
+              Cancel
+            </button>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg" [disabled]="addMedBusy()">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div class="fixed inset-0 bg-black bg-opacity-50 z-50" *ngIf="addPatientOpen()">
+  <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold">Add New Patient</h3>
+          <button (click)="closeAddPatientModal()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        <form (submit)="addPatientFromForm($event)">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+              <input type="text" name="patientName" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+              <input type="tel" name="phoneNumber" required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+              <input type="date" name="dateOfBirth"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+              <select name="gender"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+              <textarea name="address" rows="3"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Known Allergies</label>
+              <textarea name="allergies" rows="2" placeholder="List any known drug allergies..."
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end space-x-4 mt-6">
+            <button type="button" (click)="closeAddPatientModal()"
+              class="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              Add Patient
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

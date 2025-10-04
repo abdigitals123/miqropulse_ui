@@ -1,5 +1,5 @@
 export interface Ireports {
-         entryDate: string;
+  entryDate: string;
   patientName: string;
   patientId: string;
   gender: string;

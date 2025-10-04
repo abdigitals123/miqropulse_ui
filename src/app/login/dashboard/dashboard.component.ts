@@ -26,7 +26,7 @@ export class DashboardComponent {
 
   navigateToStatistics() {
     console.log('Navigating to Lab Statistics...');
-    this.router.navigate(['/statistics']);
+    this.router.navigate(['/pharmacy']);
   }
 
   navigateToSettings() {

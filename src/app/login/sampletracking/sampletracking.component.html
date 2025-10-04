@@ -1,0 +1,49 @@
+<div class="tracking-container">
+  <h2>🧪 Patient Sample Tracking</h2>
+
+  <div class="search-box">
+    <input type="text" placeholder="Enter Patient ID" [(ngModel)]="patientId">
+    <button (click)="searchPatient()">Search</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+   <div *ngIf="patientInfo" class="patient-details">
+    <h3>Patient Details</h3>
+    <p><strong>Name:</strong> {{ patientInfo.patientName }}</p>
+    <p><strong>Patient ID:</strong> {{ patientInfo.patientId }}</p>
+    <p><strong>Contact:</strong> {{ patientInfo.contactNumber }}</p>
+  </div>
+
+  <div *ngIf="tests.length > 0">
+    <h3>Test Samples</h3>
+   <table>
+  <thead>
+    <tr>
+      <th>Test Name</th>
+      <th>Status</th>
+      <th>Responsible Lab</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let test of tests">
+      <td>{{ test.testName }}</td>
+  <td>
+  <span [class.completed]="(test.status || '').toLowerCase() === 'completed'">
+    {{ (test.status || '').toLowerCase() === 'completed' ? '✅ Completed' : '❌ Pending' }}
+  </span>
+</td>
+<td>
+  {{ test.lab_type === 'internal' ? '🏥 Internal Lab' : '🏢 External Lab' }}
+</td>
+
+    </tr>
+  </tbody>
+</table>
+
+  </div>
+
+  <div *ngIf="patientInfo && tests.length === 0">
+    <p>No tests found for this patient.</p>
+  </div>
+</div>

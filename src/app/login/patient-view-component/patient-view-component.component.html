@@ -1,0 +1,121 @@
+<div class="max-w-5xl mx-auto p-6">
+  <div class="flex items-center justify-between mb-6">
+    <button (click)="back()" class="px-3 py-2 rounded bg-gray-100 hover:bg-gray-200">← Back</button>
+    <h2 class="text-2xl font-semibold">Patient Details</h2>
+    <button (click)="edit()" class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">Edit</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-2 mb-4">
+    <button class="px-3 py-2 rounded border"
+            [class.bg-blue-600]="tab()==='personal'"
+            [class.text-white]="tab()==='personal'"
+            (click)="setTab('personal')">Personal</button>
+
+    <button class="px-3 py-2 rounded border"
+            [class.bg-blue-600]="tab()==='medicines'"
+            [class.text-white]="tab()==='medicines'"
+            (click)="setTab('medicines')">Medicine Purchases</button>
+
+    <button class="px-3 py-2 rounded border"
+            [class.bg-blue-600]="tab()==='reports'"
+            [class.text-white]="tab()==='reports'"
+            (click)="setTab('reports')">Lab Reports</button>
+  </div>
+
+  <div *ngIf="loading()" class="text-gray-600">Loading…</div>
+  <div *ngIf="!loading() && error()" class="text-red-600 mb-4">{{ error() }}</div>
+
+  <!-- PERSONAL TAB -->
+  <div *ngIf="!loading() && !error() && patient() && tab()==='personal'"
+       class="bg-white rounded-lg shadow p-6 space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><div class="text-xs text-gray-500">Patient ID</div><div class="text-sm font-semibold">{{ patient()!.patientId }}</div></div>
+      <div><div class="text-xs text-gray-500">Name</div><div class="text-sm">{{ patient()!.patientName }}</div></div>
+      <div><div class="text-xs text-gray-500">Gender</div><div class="text-sm">{{ patient()!.gender || '—' }}</div></div>
+      <div><div class="text-xs text-gray-500">Age</div><div class="text-sm">{{ patient()!.age ?? 'N/A' }}</div></div>
+      <div><div class="text-xs text-gray-500">Phone</div><div class="text-sm">{{ patient()!.contactNumber || '—' }}</div></div>
+      <div><div class="text-xs text-gray-500">Email</div><div class="text-sm">{{ patient()!.email || '—' }}</div></div>
+      <div class="md:col-span-2"><div class="text-xs text-gray-500">Address</div><div class="text-sm">{{ patient()!.address || '—' }}</div></div>
+      <div><div class="text-xs text-gray-500">Date of Birth</div><div class="text-sm">{{ fmt(patient()!.dob) }}</div></div>
+      <div><div class="text-xs text-gray-500">Allergies</div><div class="text-sm">{{ patient()!.allergies || '—' }}</div></div>
+      <div class="md:col-span-2"><div class="text-xs text-gray-500">Last Visit</div><div class="text-sm">{{ fmt(patient()!.last_visit) }}</div></div>
+    </div>
+  </div>
+
+  <!-- MEDICINE TAB -->
+  <div *ngIf="!loading() && tab()==='medicines'" class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b font-medium">Purchase History</div>
+    <div *ngIf="!(prescriptions()?.length)" class="p-6 text-gray-500">No purchases found.</div>
+    <div *ngFor="let rx of prescriptions()!" class="p-4 border-b last:border-b-0">
+      <div class="flex justify-between text-sm mb-2">
+        <div>
+          <div class="text-gray-500">Bill No</div>
+          <div class="font-medium">{{ rx.bill_no }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500">Date</div>
+          <div class="font-medium">{{ fmt(rx.date) }}</div>
+        </div>
+        <div>
+          <div class="text-gray-500">Total</div>
+          <div class="font-medium">{{ money(rx.total) }}</div>
+        </div>
+      </div>
+
+      <div *ngIf="rx.items?.length">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="text-left p-2">Medicine</th>
+                <th class="text-left p-2">Qty</th>
+                <th class="text-left p-2">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let it of rx.items">
+                <td class="p-2">{{ it.name }}</td>
+                <td class="p-2">{{ it.quantity }}</td>
+                <td class="p-2">{{ money(it.price) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- REPORTS TAB -->
+  <div *ngIf="!loading() && tab()==='reports'" class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b font-medium">Lab Reports</div>
+    <div *ngIf="!(reports()?.length)" class="p-6 text-gray-500">No lab reports found.</div>
+    <div *ngIf="reports()?.length">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="text-left p-2">Report ID</th>
+              <th class="text-left p-2">Report No</th>
+              <th class="text-left p-2">Created</th>
+              <th class="text-left p-2">Status</th>
+              <th class="text-left p-2">Amount</th>
+              <th class="text-left p-2">Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of reports()!">
+              <td class="p-2">{{ r.id }}</td>
+              <td class="p-2">{{ r.report_no || '—' }}</td>
+              <td class="p-2">{{ fmt(r.created_at) }}</td>
+              <td class="p-2">{{ r.status || '—' }}</td>
+              <td class="p-2">{{ money(r.amount) }}</td>
+              <td class="p-2">{{ money(r.due) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

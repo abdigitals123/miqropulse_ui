@@ -17,20 +17,22 @@
 }
 
 .lab-logo {
-  width: 100px;
-height: 59px;
+    width: 150px;
+    height: 62px;
   margin-right: 15px;
 }
 
 .lab-details h1 {
-  margin-left: 80px;
-  color: #007bff;
+    text-align: center;
+      color: #007bff;
+          padding-left: 80px;
 }
 
 .lab-details p {
   margin: 2px 0;
   color: #666;
   text-align: center;
+  padding-left: 75px;
 }
 
 .divider {
@@ -134,3 +136,27 @@ height: 59px;
 }
 
 
+.doctor-stamp {
+  margin-top: 40px;
+  text-align: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #444;
+  border-top: 1px solid #ddd;
+  padding-top: 15px;
+}
+
+.doctor-stamp p {
+  margin: 4px 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+      margin-left: 65%;
+
+}
+
+.stamp-image {
+  margin-top: 10px;
+  max-width: 120px;
+  max-height: 80px;
+  object-fit: contain;
+
+}

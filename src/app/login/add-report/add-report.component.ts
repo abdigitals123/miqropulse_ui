@@ -161,35 +161,36 @@ updateTotalAmount() {
     'Thyroid Stimulating Hormone (TSH)',
     'Triiodothyronine (T3 Total)',
     'Thyroxine (T4 Total)',
-    'Thyroid Profile (T3, T4, TSH)',
+    // 'Thyroid Profile (T3, T4, TSH)',
 
     // 🔹 Lipid & Heart Health
-    'Lipid Profile (Total Cholesterol, VLDL, HDL, LDL, Triglycerides)',
-    'Total Cholesterol',
+    // 'Lipid Profile (Total Cholesterol, VLDL, HDL, LDL, Triglycerides)',
+    // 'Total Cholesterol',
     'LDL Cholesterol',
-    'HDL Cholesterol',
-    'Triglycerides',
+   // 'HDL Cholesterol',
+    // 'Triglycerides',
 
     // 🔹 Kidney Function Tests
     'Creatinine',
     'Blood Urea',
     'Blood Urea Nitrogen (BUN)',
-    'Urine Routine Examination',
+    // 'Urine Routine Examination',
 
     // 🔹 Liver Function Tests
-    'Liver Function Test (LFT)',
+    // 'Liver Function Test (LFT)',
     'Bilirubin (Total, Direct, Indirect)',
-    'SGPT (ALT)',
-    'SGOT (AST)',
-    'Alkaline Phosphatase',
+    // 'SGPT (ALT)',
+    // 'SGOT (AST)',
+    // 'Alkaline Phosphatase',
 
     // 🔹 Complete Blood Tests
-    'Complete Blood Count (CBC)',
-    'Complete Blood Picture (Hb, PCV, MCV, RBC, WBC, Platelet Count)',
+    // 'Complete Blood Count (CBC)',
+    // 'Complete Blood Picture (Hb, PCV, MCV, RBC, WBC, Platelet Count)',
 
     // 🔹 Vitamins
     'Vitamin D (25-Hydroxy)',
-    'Vitamin B12',
+    /*
+    'Vitamin B12',*/
 
     // 🔹 General & Imaging
     'Urine Test',
@@ -202,6 +203,8 @@ updateTotalAmount() {
     'Malaria Antigen',
     'HIV Screening',
     'Hepatitis B Surface Antigen (HBsAg)',
+
+    //'Hemoglobin (Hb)', 'PCV', 'MCV', 'RBC Count', 'WBC Count', 'Platelet Count',
 
     // 🔹 Fallback
     'Other'
@@ -317,7 +320,39 @@ ngOnInit(): void {
   const now = new Date();
   this.currentDateTime = now.toISOString().slice(0, 16); // ✅ Allows past and present, blocks future
 }
+ searchInput: string = '';
+  reportForm = {
+    patientName: '',
+    contactNumber: '',
+    patientId: '',
+    gender: '',
+    age: '',
+    address: ''
+  };
 
+checkPatient() {
+    this.serverservice.getPatientByIdOrMobile(this.searchInput).subscribe({
+      next: (res) => {
+        if (res.status === 'OLD') {
+          const p = res.patient;
+          this.reportData.patientName = p.patientName;
+          this.reportData.contactNumber = p.contactNumber;
+          this.reportData.patientId = p.patientId;
+          this.reportData.gender = p.gender;
+          this.reportData.age = p.age;
+          this.reportData.address = p.address;
+
+
+          alert('🔁 Existing patient details loaded');
+        } else {
+          alert('🆕 New patient');
+        }
+      },
+      error: () => {
+        alert('❌ Error fetching patient');
+      }
+    });
+  }
 
 
 }

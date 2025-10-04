@@ -1,0 +1,179 @@
+<div class="card">
+  <div class="card-head">
+    <h2>Bill Registry</h2>
+    <div class="tools">
+      <input type="text" placeholder="Search by Bill No, Name, or Phone…" [ngModel]="q()"
+        (ngModelChange)="q.set($event)" />
+      <select [ngModel]="pageSize()" (ngModelChange)="pageSize.set(+($event)); page.set(1); load()">
+        <option [value]="10">10</option>
+        <option [value]="25">25</option>
+        <option [value]="50">50</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="state" *ngIf="loading()">Loading bills…</div>
+  <div class="state error" *ngIf="error()">{{ error() }}</div>
+
+  <div class="table-wrap" *ngIf="!loading() && !error()">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Bill No</th>
+          <th>Date</th> <!-- 👈 new -->
+          <th>Customer Name</th>
+          <th>Phone Number</th>
+          <th>Gender</th>
+          <th>Payment Mode</th>
+          <th class="right">Subtotal</th>
+          <th class="right">Disc %</th>
+          <th class="right">GST</th>
+          <th class="right">Total</th>
+          <th style="width:180px">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-container *ngFor="let r of rows(); trackBy: trackById">
+          <!-- header row -->
+          <tr>
+            <td>{{ r.bill_no || '—' }}</td>
+                  <!-- 👇 new cell -->
+      <td class="nowrap">
+        <ng-container *ngIf="billDate(r) as d; else noDate">
+          <div>{{ d | date:'dd MMM y' }}</div>
+          <div class="muted">{{ d | date:'h:mm a' }}</div>
+        </ng-container>
+        <ng-template #noDate>—</ng-template>
+      </td>
+            <td class="ellipsis uc" title="{{ r.customer_name || '' }}">
+              {{ r.customer_name || '—' }}
+            </td>
+            <td>{{ r.customer_phone || '—' }}</td>
+            <td class="cap uc">{{ r.customer_gender || '—' }}</td>
+            <td class="cap badge uc">{{ r.payment_mode || '—' }}</td>
+            <td class="right">
+              {{ r.subtotal | currency:'INR':'symbol-narrow':'1.2-2' }}
+            </td>
+
+            <!-- 🔧 reliable overall discount % display -->
+            <td class="right">{{ r.ui_disc_pct | number:'1.0-2' }}%</td>
+
+            <td class="right">
+              {{ r.gst_amount | currency:'INR':'symbol-narrow':'1.2-2' }}
+            </td>
+            <td class="right strong">
+              {{ r.total | currency:'INR':'symbol-narrow':'1.2-2' }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <button (click)="toggleDetails(r)" class="link">
+                {{ expandedId() === r.id ? 'Hide' : 'View' }} Details
+              </button>
+
+            </td>
+          </tr>
+
+          <!-- expandable details row -->
+          <tr *ngIf="expandedId() === r.id">
+            <td colspan="10" class="details-cell">
+              <!-- Items Table -->
+              <div class="subcard">
+                <h4 class="subhead">Items</h4>
+                <div class="table-wrap">
+                  <table class="tbl compact">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Medicine</th>
+                        <th class="right">Qty</th>
+                        <th class="right">Price</th>
+                        <th class="right">Disc %</th>
+                        <th class="right">Line Total</th>
+                        <th style="width: 90px">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let it of itemsFor(r.id); index as i">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ it.name }}</td>
+                        <td class="right">{{ it.quantity }}</td>
+                        <td class="right">
+                          {{ it.price | currency:'INR':'symbol-narrow':'1.2-2' }}
+                        </td>
+
+                        <!-- 🔧 show per-line discount if present -->
+                        <td class="right">
+                          <ng-container *ngIf="discPctItem(it, r) !== null; else noItemDisc">
+                            {{ discPctItem(it, r) | number:'1.0-2' }}%
+                          </ng-container>
+                          <ng-template #noItemDisc>—</ng-template>
+                        </td>
+
+
+                        <td class="right">
+                          {{ it.line_total | currency:'INR':'symbol-narrow':'1.2-2' }}
+                        </td>
+
+                      </tr>
+                      <tr *ngIf="itemsFor(r.id).length === 0">
+                        <td colspan="7" class="muted">No items.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Totals / Taxes -->
+              <div class="subcard totals-grid">
+                <div>
+                  <b>Items Subtotal:</b>
+                  {{ r.subtotal | currency:'INR':'symbol-narrow':'1.2-2' }}
+                </div>
+
+                <!-- 🔧 both % and amount are now reliable -->
+                <div>
+                  <b>Overall Discount (%):</b>
+                  {{ r.ui_disc_pct | number:'1.0-2' }}%
+                </div>
+                <div>
+                  <b>Overall Discount:</b>
+                  {{ discountAmount(r) | currency:'INR':'symbol-narrow':'1.2-2' }}
+                </div>
+
+                <!-- Adjust SGST/CGST if you store different rates -->
+                <div><b>State GST (%):</b> 6%</div>
+                <div><b>Central GST (%):</b> 6%</div>
+
+                <div>
+                  <b>Sub-Total:</b>
+                  {{ (r.subtotal - discountAmount(r))
+                  | currency:'INR':'symbol-narrow':'1.2-2' }}
+                </div>
+                <div>
+                  <b>SGST (6%):</b>
+                  {{ (r.gst_amount / 2)
+                  | currency:'INR':'symbol-narrow':'1.2-2' }}
+                </div>
+                <div>
+                  <b>CGST (6%):</b>
+                  {{ (r.gst_amount / 2)
+                  | currency:'INR':'symbol-narrow':'1.2-2' }}
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="rows().length === 0">
+          <td colspan="10" class="muted">No bills found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager" *ngIf="total() > 0">
+    <button (click)="prev()" [disabled]="page() === 1">← Prev</button>
+    <span>Page {{ page() }} / {{ totalPages() }}</span>
+    <button (click)="next()" [disabled]="page() >= totalPages()">Next →</button>
+  </div>
+</div>

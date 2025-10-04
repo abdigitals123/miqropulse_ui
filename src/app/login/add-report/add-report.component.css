@@ -348,3 +348,12 @@ select {
   text-transform: uppercase;
 }
 
+.check-patient-box {
+  margin-bottom: 1rem;
+}
+.patient-status.old {
+  color: green;
+}
+.patient-status.new {
+  color: orange;
+}

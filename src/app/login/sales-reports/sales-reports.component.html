@@ -1,0 +1,773 @@
+<header class="bg-blue-600 text-white shadow-lg sticky top-0 z-40 no-print">
+  <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+    <div class="flex items-center gap-3">
+      <i class="fas fa-pills text-2xl"></i>
+      <h1 class="text-xl font-bold">PharmaCare</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="hidden md:flex items-center gap-2 bg-blue-700/70 px-3 py-1.5 rounded-lg">
+        <i class="fas fa-store text-sm"></i>
+        <span class="text-sm">{{ branchName }}</span>
+      </span>
+      <span class="flex items-center gap-2 bg-blue-700/70 px-3 py-1.5 rounded-lg">
+        <i class="fas fa-user-circle text-lg"></i>
+        <span class="text-sm">{{ userDisplay }}</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<section *ngIf="currentSection() === 'reports'" class="section-content p-6 fade-in">
+  <div class="mb-6">
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">Reports & Analytics</h2>
+    <p class="text-gray-600">Generate comprehensive reports for business insights</p>
+  </div>
+
+  <!-- Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+      (click)="generateSalesReport()">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800">Sales Report</h3>
+          <p class="text-gray-600 text-sm">Daily, weekly, monthly sales</p>
+        </div>
+        <i class="fas fa-chart-line text-3xl text-blue-500"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+      (click)="generateInventoryReport()">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800">Inventory Report</h3>
+          <p class="text-gray-600 text-sm">Stock levels & turnover</p>
+        </div>
+        <i class="fas fa-boxes text-3xl text-green-500"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-md cursor-pointer hover:shadow-lg transition-shadow"
+      (click)="generateExpiryReport()">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800">Expiry Report</h3>
+          <p class="text-gray-600 text-sm">Near expiry medicines</p>
+        </div>
+        <i class="fas fa-exclamation-triangle text-3xl text-orange-500"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report display -->
+  <div id="reportDisplay" class="bg-white p-6 rounded-lg shadow-md">
+
+    <!-- Empty state -->
+    <div *ngIf="activeReport() === 'none'" class="text-center py-12">
+      <i class="fas fa-chart-bar text-6xl text-gray-300 mb-4"></i>
+      <h3 class="text-xl font-semibold text-gray-600 mb-2">Select a Report</h3>
+      <p class="text-gray-500">Choose from the report cards above to generate detailed analytics</p>
+    </div>
+
+    <!-- SALES REPORT -->
+    <ng-container *ngIf="activeReport() === 'sales'">
+      <h3 class="text-xl font-semibold mb-4">Sales Report</h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-blue-50 p-4 rounded-lg">
+          <h4 class="font-semibold text-blue-800">Today's Sales</h4>
+          <p class="text-2xl font-bold text-blue-600">{{ money(dashboardTodaySales()) }}</p>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-lg">
+          <h4 class="font-semibold text-purple-800">This Month</h4>
+          <p class="text-2xl font-bold text-purple-600">{{ money(dashboardMonthSales()) }}</p>
+        </div>
+      </div>
+
+      <div class="space-y-8">
+        <div>
+          <h4 class="text-lg font-semibold mb-3">Today — Detailed KPIs(Key Performance Indicator)</h4>
+          <div *ngIf="saToday() as a; else noToday" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl p-4 bg-blue-50 border border-blue-100">
+              <h4 class="text-sm font-semibold text-blue-800 mb-1">Total Sales Amount</h4>
+              <p class="text-2xl font-bold text-blue-700">{{ money(a.totalSalesAmount) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-purple-50 border border-purple-100">
+              <h4 class="text-sm font-semibold text-purple-800 mb-1">Sales (Pre-Tax)</h4>
+              <p class="text-2xl font-bold text-purple-700">{{ money(a.salesExcludingTax) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-amber-50 border border-amber-100">
+              <h4 class="text-sm font-semibold text-amber-800 mb-1">Total Discount Given</h4>
+              <p class="text-2xl font-bold text-amber-700">{{ money(a.totalDiscount) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-green-50 border border-green-100">
+              <h4 class="text-sm font-semibold text-green-800 mb-1">Tax Included in Sales</h4>
+              <p class="text-2xl font-bold text-green-700">{{ money(a.totalTaxCollected) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-rose-50 border border-rose-100">
+              <h4 class="text-sm font-semibold text-rose-800 mb-1">Total Purchase Value</h4>
+              <p class="text-2xl font-bold text-rose-700">{{ money(a.totalPurchaseValue) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-slate-50 border border-slate-100">
+              <h4 class="text-sm font-semibold text-slate-800 mb-1">Gross Profit</h4>
+              <p class="text-2xl font-bold text-slate-800">{{ money(a.grossProfitAmount) }}</p>
+              <p class="text-xs text-slate-600 mt-1">Profit Margin: <b>{{ pct(a.grossProfitMarginPct) }}</b></p>
+              <p class="text-xs text-slate-600">Net Profit Margin: <b>{{ pct(a.netProfitMarginPct) }}</b></p>
+            </div>
+          </div>
+          <ng-template #noToday>
+            <div class="text-gray-400">No data</div>
+          </ng-template>
+        </div>
+
+        <div>
+          <h4 class="text-lg font-semibold mb-3">This Month — Detailed KPIs</h4>
+          <div *ngIf="saMonth() as a; else noMonth" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl p-4 bg-blue-50 border border-blue-100">
+              <h4 class="text-sm font-semibold text-blue-800 mb-1">Total Sales Amount</h4>
+              <p class="text-2xl font-bold text-blue-700">{{ money(a.totalSalesAmount) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-purple-50 border border-purple-100">
+              <h4 class="text-sm font-semibold text-purple-800 mb-1">Sales (Pre-Tax)</h4>
+              <p class="text-2xl font-bold text-purple-700">{{ money(a.salesExcludingTax) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-amber-50 border border-amber-100">
+              <h4 class="text-sm font-semibold text-amber-800 mb-1">Total Discount Given</h4>
+              <p class="text-2xl font-bold text-amber-700">{{ money(a.totalDiscount) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-green-50 border border-green-100">
+              <h4 class="text-sm font-semibold text-green-800 mb-1">Tax Included in Sales</h4>
+              <p class="text-2xl font-bold text-green-700">{{ money(a.totalTaxCollected) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-rose-50 border border-rose-100">
+              <h4 class="text-sm font-semibold text-rose-800 mb-1">Total Purchase Value</h4>
+              <p class="text-2xl font-bold text-rose-700">{{ money(a.totalPurchaseValue) }}</p>
+            </div>
+            <div class="rounded-xl p-4 bg-slate-50 border border-slate-100">
+              <h4 class="text-sm font-semibold text-slate-800 mb-1">Gross Profit</h4>
+              <p class="text-2xl font-bold text-slate-800">{{ money(a.grossProfitAmount) }}</p>
+              <p class="text-xs text-slate-600 mt-1">Profit Margin: <b>{{ pct(a.grossProfitMarginPct) }}</b></p>
+              <p class="text-xs text-slate-600">Net Profit Margin: <b>{{ pct(a.netProfitMarginPct) }}</b></p>
+            </div>
+          </div>
+          <ng-template #noMonth>
+            <div class="text-gray-400">No data</div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- INVENTORY REPORT -->
+    <ng-container *ngIf="activeReport() === 'inventory'">
+      <style>
+        .inv-tabs input[type="radio"] {
+          display: none;
+        }
+
+        #inv-tab-low:checked~.sections .section-low {
+          display: block;
+        }
+
+        #inv-tab-near:checked~.sections .section-near {
+          display: block;
+        }
+
+        #inv-tab-exp:checked~.sections .section-exp {
+          display: block;
+        }
+
+        #inv-tab-all:checked~.sections .section-low,
+        #inv-tab-all:checked~.sections .section-near,
+        #inv-tab-all:checked~.sections .section-exp {
+          display: block;
+        }
+
+        .sections>div {
+          display: none;
+        }
+
+        #inv-tab-low:checked~.cards label[for="inv-tab-low"],
+        #inv-tab-near:checked~.cards label[for="inv-tab-near"],
+        #inv-tab-exp:checked~.cards label[for="inv-tab-exp"],
+        #inv-tab-all:checked~.cards label[for="inv-tab-all"] {
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, .25);
+        }
+      </style>
+
+      <div class="mb-6 inv-tabs">
+        <!-- radios -->
+        <input id="inv-tab-all" type="radio" name="invtab" checked>
+        <input id="inv-tab-low" type="radio" name="invtab">
+        <input id="inv-tab-near" type="radio" name="invtab">
+        <input id="inv-tab-exp" type="radio" name="invtab">
+
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl font-semibold">Inventory Report</h3>
+          <div class="flex items-center gap-2 text-sm"></div>
+        </div>
+
+        <p *ngIf="invError()" class="text-red-600 mb-2">{{ invError() }}</p>
+
+        <!-- Cards as tabs -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 cards">
+          <label for="inv-tab-all"
+            class="block rounded-xl p-4 cursor-pointer bg-blue-50 border border-blue-100 hover:shadow">
+            <h4 class="text-sm font-semibold text-blue-800 mb-1">All Sections</h4>
+            <p class="text-2xl font-bold text-blue-700">{{ lowRows.length + nearRows.length + expiredRows.length }}</p>
+          </label>
+
+          <label for="inv-tab-low"
+            class="block rounded-xl p-4 cursor-pointer bg-red-50 border border-red-100 hover:shadow">
+            <h4 class="text-sm font-semibold text-red-800 mb-1">Low Stock Items</h4>
+            <p class="text-2xl font-bold text-red-700">{{ lowRows.length }}</p>
+          </label>
+
+          <label for="inv-tab-near"
+            class="block rounded-xl p-4 cursor-pointer bg-orange-50 border border-orange-100 hover:shadow">
+            <h4 class="text-sm font-semibold text-orange-800 mb-1">Near Expiry (≤ {{ months }} mo)</h4>
+            <p class="text-2xl font-bold text-orange-700">{{ nearRows.length }}</p>
+          </label>
+
+          <label for="inv-tab-exp"
+            class="block rounded-xl p-4 cursor-pointer bg-rose-50 border border-rose-100 hover:shadow">
+            <h4 class="text-sm font-semibold text-rose-800 mb-1">Expired Items</h4>
+            <p class="text-2xl font-bold text-rose-700">{{ expiredRows.length }}</p>
+          </label>
+        </div>
+
+        <!-- Sections -->
+        <div class="grid grid-cols-1 gap-8 sections">
+          <!-- Low -->
+          <div class="section-low">
+            <h4 class="text-lg font-semibold mb-3 text-red-700">Low Stock</h4>
+            <div class="overflow-x-auto rounded-lg border" *ngIf="lowRows.length; else noLow">
+              <table class="min-w-full text-sm">
+                <thead>
+                  <tr class="bg-gray-100 text-gray-700">
+                    <th class="px-3 py-2 text-left">Medicine</th>
+                    <th class="px-3 py-2 text-left">Batch</th>
+                    <th class="px-3 py-2 text-right">Stock</th>
+                    <th class="px-3 py-2 text-left">Expiry</th>
+                    <th class="px-3 py-2 text-right">Days</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of lowRows; trackBy: byIdx" class="border-b hover:bg-gray-50">
+                    <td class="px-3 py-2">{{ r.name }}</td>
+                    <td class="px-3 py-2">{{ r.batch }}</td>
+                    <td class="px-3 py-2 text-right">{{ r.stock ?? 0 }}</td>
+                    <td class="px-4 py-2">{{ getExpiry(r) | date:'dd MMM yyyy' }}</td>
+                    <td class="px-3 py-2 text-right" [class.text-red-600]="(daysValue(r) ?? 0) < 0"
+                      [class.font-semibold]="(daysValue(r) ?? 0) < 0">
+                      {{ daysLabel(r) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noLow>
+              <p class="text-sm text-gray-500">No items.</p>
+            </ng-template>
+          </div>
+
+          <!-- Near -->
+          <div class="section-near">
+            <h4 class="text-lg font-semibold mb-3 text-orange-700">Near Expiry</h4>
+            <div class="overflow-x-auto rounded-lg border" *ngIf="nearRows.length; else noNear">
+              <table class="min-w-full text-sm">
+                <thead>
+                  <tr class="bg-gray-100 text-gray-700">
+                    <th class="px-3 py-2 text-left">Medicine</th>
+                    <th class="px-3 py-2 text-left">Batch</th>
+                    <th class="px-3 py-2 text-right">Stock</th>
+                    <th class="px-3 py-2 text-left">Expiry</th>
+                    <th class="px-3 py-2 text-right">Days</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of nearRows; trackBy: byIdx" class="border-b hover:bg-gray-50">
+                    <td class="px-3 py-2">{{ r.name }}</td>
+                    <td class="px-3 py-2">{{ r.batch }}</td>
+                    <td class="px-3 py-2 text-right">{{ r.stock ?? 0 }}</td>
+                    <td class="px-4 py-2">{{ getExpiry(r) | date:'dd MMM yyyy' }}</td>
+                    <td class="px-3 py-2 text-right" [class.text-red-600]="(daysValue(r) ?? 0) < 0"
+                      [class.font-semibold]="(daysValue(r) ?? 0) < 0">
+                      {{ daysLabel(r) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noNear>
+              <p class="text-sm text-gray-500">No items.</p>
+            </ng-template>
+          </div>
+
+          <!-- Expired -->
+          <div class="section-exp">
+            <h4 class="text-lg font-semibold mb-3 text-rose-700">Expired</h4>
+            <div class="overflow-x-auto rounded-lg border" *ngIf="expiredRows.length; else noExp">
+              <table class="min-w-full text-sm">
+                <thead>
+                  <tr class="bg-gray-100 text-gray-700">
+                    <th class="px-3 py-2 text-left">Medicine</th>
+                    <th class="px-3 py-2 text-left">Batch</th>
+                    <th class="px-3 py-2 text-right">Stock</th>
+                    <th class="px-3 py-2 text-left">Expiry</th>
+                    <th class="px-3 py-2 text-right">Days</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of expiredRows; trackBy: byIdx" class="border-b hover:bg-gray-50">
+                    <td class="px-3 py-2">{{ r.name }}</td>
+                    <td class="px-3 py-2">{{ r.batch }}</td>
+                    <td class="px-3 py-2 text-right">{{ r.stock ?? 0 }}</td>
+                    <td class="px-4 py-2">{{ getExpiry(r) | date:'dd MMM yyyy' }}</td>
+                    <td class="px-3 py-2 text-right" [class.text-red-600]="(daysValue(r) ?? 0) < 0"
+                      [class.font-semibold]="(daysValue(r) ?? 0) < 0">
+                      {{ daysLabel(r) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noExp>
+              <p class="text-sm text-gray-500">No items.</p>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- ✅ Always-visible summary strip -->
+        <div class="summary-strip mt-2 rounded-xl border border-blue-100 bg-blue-50 p-5">
+          <h4 class="mb-3 font-semibold text-blue-800">Inventory Value (cached list)</h4>
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div>
+              <p class="text-xs text-blue-600">Total Items</p>
+              <p class="text-xl font-bold text-blue-800">{{ meds.length }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-blue-600">Total Value</p>
+              <p class="text-xl font-bold text-green-700">
+                ₹{{ totalMrpValue() | number:'1.0-0' }}
+              </p>
+            </div>
+            <div>
+              <p class="text-xs text-blue-600">Turnover Rate</p>
+              <ng-container *ngIf="turnover() as t">
+                <div *ngIf="t.monthlyTurns > 0; else noTurnTR">
+                  <p class="text-xl font-bold text-blue-900">
+                    {{ t.monthlyTurns | number:'1.2-2' }}× / month
+                  </p>
+                  <p class="text-[11px] text-blue-700">
+                    ≈ {{ t.yearlyTurns | number:'1.2-2' }}× / year • ~{{ t.daysInInventory }} days
+                  </p>
+                  <p class="text-[11px] text-slate-500">
+                    COGS: {{ t.cogs | number:'1.0-0' }} • Avg Inv: {{ t.avgInv | number:'1.0-0' }}
+                    <ng-container *ngIf="t.opening != null">
+                      (Open: {{ t.opening | number:'1.0-0' }}, Close: {{ t.closing | number:'1.0-0' }})
+                    </ng-container>
+                  </p>
+                </div>
+                <ng-template #noTurnTR>
+                  <p class="text-xl font-bold text-blue-800">—</p>
+                  <p class="text-[11px] text-blue-700">Need monthly COGS & inventory</p>
+                </ng-template>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🆕 SUPPLIER SUMMARY -->
+        <!-- Supplier Stock Summary -->
+        <div class="mt-8">
+          <h4 class="text-lg font-semibold mb-3 text-slate-800">Supplier Stock Summary</h4>
+
+          <div class="overflow-x-auto rounded-lg border" *ngIf="supplierRows().length; else noSupp">
+            <table class="min-w-full text-sm">
+              <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                  <th class="px-3 py-2 text-left">Supplier</th>
+                  <th class="px-3 py-2 text-right">Stock Keeping Unit</th>
+                  <th class="px-3 py-2 text-right">Qty</th>
+                  <th class="px-3 py-2 text-right">MRP Value</th>
+                  <th class="px-3 py-2 text-right">Cost Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- make row clickable to open drill-down -->
+                <tr *ngFor="let r of supplierRows(); trackBy: byIdx" class="border-b hover:bg-gray-50 cursor-pointer"
+                  (click)="openSupplier(r.supplier)" title="View {{ r.supplier }} details" role="button">
+                  <td class="px-3 py-2 text-blue-700 underline">{{ r.supplier }}</td>
+                  <td class="px-3 py-2 text-right">{{ r.skus }}</td>
+                  <td class="px-3 py-2 text-right">{{ r.stock | number:'1.0-0' }}</td>
+                  <td class="px-3 py-2 text-right">₹{{ r.mrpValue | number:'1.0-0' }}</td>
+                  <td class="px-3 py-2 text-right">₹{{ r.costValue | number:'1.0-0' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ng-template #noSupp>
+            <p class="text-sm text-gray-500">No supplier data.</p>
+          </ng-template>
+        </div>
+
+        <!-- Supplier drill-down modal -->
+        <div *ngIf="selectedSupplier() as supp" class="fixed inset-0 z-50 flex items-start justify-center"
+          (keyup.escape)="closeSupplier()" tabindex="0">
+          <!-- backdrop -->
+          <div class="absolute inset-0 bg-black/40" (click)="closeSupplier()"></div>
+
+          <!-- panel -->
+          <div
+            class="relative mt-12 max-h-[80vh] w-[95vw] max-w-6xl overflow-hidden rounded-xl bg-white shadow-2xl border">
+            <!-- header -->
+            <div class="flex items-center justify-between border-b px-5 py-3">
+              <div>
+                <h3 class="text-lg font-semibold text-slate-800">
+                  {{ supp }} — Stock & Purchase Details
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Medicines currently in inventory for this supplier
+                </p>
+              </div>
+              <button class="rounded-lg border px-3 py-1.5 text-sm hover:bg-slate-50" (click)="closeSupplier()">
+                Close ✕
+              </button>
+            </div>
+
+            <!-- totals -->
+            <div class="grid grid-cols-1 gap-3 border-b bg-slate-50 px-5 py-3 md:grid-cols-4">
+              <div>
+                <p class="text-xs text-slate-500">Total SKUs</p>
+                <p class="text-base font-semibold">
+                  {{ supplierDetailRows().length }}
+                </p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Total Qty</p>
+                <p class="text-base font-semibold">
+                  {{ supplierDetailTotals().qty | number:'1.0-0' }}
+                </p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Total MRP Value</p>
+                <p class="text-base font-semibold">
+                  {{ money(supplierDetailTotals().mrpValue) }}
+                </p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Total Cost Value</p>
+                <p class="text-base font-semibold">
+                  {{ money(supplierDetailTotals().costValue) }}
+                </p>
+              </div>
+            </div>
+
+            <!-- table -->
+            <div class="overflow-auto px-5 py-4 max-h-[60vh]">
+              <table class="min-w-full text-sm">
+                <thead class="bg-gray-100 text-gray-700">
+                  <tr>
+                    <th class="px-3 py-2 text-left">Medicine</th>
+                    <th class="px-3 py-2 text-left">Generic</th>
+                    <th class="px-3 py-2 text-left">Batch</th>
+                    <th class="px-3 py-2 text-left">Expiry</th>
+                    <th class="px-3 py-2 text-right">Days Left</th>
+                    <th class="px-3 py-2 text-right">Qty</th>
+                    <th class="px-3 py-2 text-right">Purchase ₹</th>
+                    <th class="px-3 py-2 text-right">GST %</th>
+                    <th class="px-3 py-2 text-right">MRP ₹</th>
+                    <th class="px-3 py-2 text-right">MRP Value</th>
+                    <th class="px-3 py-2 text-right">Cost Value</th>
+
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of supplierDetailRows(); trackBy: trackBySupplierDetail"
+                    class="border-b hover:bg-gray-50">
+                    <td class="px-3 py-2 font-medium text-slate-800">{{ r.name }}</td>
+                    <td class="px-3 py-2 text-slate-600">{{ r.generic || '—' }}</td>
+                    <td class="px-3 py-2">{{ r.batch || '—' }}</td>
+                    <td class="px-3 py-2">
+                      {{ r.expiry ? (r.expiry | date:'yyyy-MM-dd') : '—' }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ r.daysLeft }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ r.qty | number:'1.0-0' }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ money(r.purchase) }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ r.gstPct | number:'1.0-2' }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ money(r.mrp) }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ money(r.qty * r.mrp) }}
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      {{ money(r.qty * r.purchase) }}
+                    </td>
+
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- 🆕 CATEGORY × COMPANY SUMMARY -->
+        <div class="mt-8">
+          <h4 class="text-lg font-semibold mb-3 text-slate-800">Category × Company Stock</h4>
+
+          <!-- Category filter -->
+          <div class="flex items-center gap-2 mb-3">
+            <select class="border rounded px-3 py-2" [(ngModel)]="categoryFilter" (change)="onCategoryFilter()">
+              <option value="">— SELECT CATEGORY —</option>
+              <option *ngFor="let c of categories()" [value]="c">{{ c | titlecase }}</option>
+            </select>
+            <button *ngIf="categoryFilter" class="px-2 py-1 text-xs border rounded"
+              (click)="categoryFilter=''; onCategoryFilter()">
+              Clear
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border" *ngIf="catCoRowsFiltered().length; else noCatCo">
+            <table class="min-w-full text-sm">
+              <thead class="bg-gray-100 text-gray-700">
+                <tr>
+                  <th class="px-3 py-2 text-left">Category</th>
+                  <th class="px-3 py-2 text-right">Stock Keeping Unit</th>
+                  <th class="px-3 py-2 text-right">Qty</th>
+                  <th class="px-3 py-2 text-right">MRP Value</th>
+                  <th class="px-3 py-2 text-right">Cost Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let r of catCoRowsFiltered(); trackBy: byIdx"
+                  class="border-b hover:bg-gray-50 cursor-pointer" (click)="openCatCo(r)"
+                  title="View {{ r.category }} × {{ r.company }} details" role="button">
+                  <td class="px-3 py-2 text-blue-700 underline">{{ r.category }}</td>
+                  <td class="px-3 py-2 text-right">{{ r.skus }}</td>
+                  <td class="px-3 py-2 text-right">{{ r.stock | number:'1.0-0' }}</td>
+                  <td class="px-3 py-2 text-right">₹{{ r.mrpValue | number:'1.0-0' }}</td>
+                  <td class="px-3 py-2 text-right">₹{{ r.costValue | number:'1.0-0' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ng-template #noCatCo>
+            <p class="text-sm text-gray-500">No category/company data.</p>
+          </ng-template>
+        </div>
+
+
+        <!-- Category × Company drill-down modal -->
+        <div *ngIf="selectedCatCo() as cc" class="fixed inset-0 z-50 flex items-start justify-center"
+          (keyup.escape)="closeCatCo()" tabindex="0">
+          <div class="absolute inset-0 bg-black/40" (click)="closeCatCo()"></div>
+
+          <div
+            class="relative mt-12 max-h-[80vh] w-[95vw] max-w-6xl overflow-hidden rounded-xl bg-white shadow-2xl border">
+            <!-- header -->
+            <div class="flex items-center justify-between border-b px-5 py-3">
+              <div>
+                <h3 class="text-lg font-semibold text-slate-800">
+                  {{ cc.category }} × {{ cc.company }} — Stock Details
+                </h3>
+                <p class="text-xs text-slate-500">Medicines currently in inventory for this category/company</p>
+              </div>
+              <button class="rounded-lg border px-3 py-1.5 text-sm hover:bg-slate-50" (click)="closeCatCo()">Close
+                ✕</button>
+            </div>
+
+            <!-- totals -->
+            <div class="grid grid-cols-1 gap-3 border-b bg-slate-50 px-5 py-3 md:grid-cols-4">
+              <div>
+                <p class="text-xs text-slate-500">Total SKUs</p>
+                <p class="text-base font-semibold">{{ catCoDetailRows().length }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Total Qty</p>
+                <p class="text-base font-semibold">{{ catCoDetailTotals().qty | number:'1.0-0' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Total MRP Value</p>
+                <p class="text-base font-semibold">{{ money(catCoDetailTotals().mrpValue) }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Total Cost Value</p>
+                <p class="text-base font-semibold">{{ money(catCoDetailTotals().costValue) }}</p>
+              </div>
+            </div>
+
+            <!-- table -->
+            <div class="overflow-auto px-5 py-4 max-h-[60vh]">
+              <table class="min-w-full text-sm">
+                <thead class="bg-gray-100 text-gray-700">
+                  <tr>
+                    <th class="px-3 py-2 text-left">Medicine</th>
+                    <th class="px-3 py-2 text-left">Generic</th>
+                    <th class="px-3 py-2 text-left">Batch</th>
+                    <th class="px-3 py-2 text-left">Expiry</th>
+                    <th class="px-3 py-2 text-right">Days Left</th>
+                    <th class="px-3 py-2 text-right">Qty</th>
+                    <th class="px-3 py-2 text-right">Purchase ₹</th>
+                    <th class="px-3 py-2 text-right">GST %</th>
+                    <th class="px-3 py-2 text-right">MRP ₹</th>
+                    <th class="px-3 py-2 text-right">MRP Value</th>
+                    <th class="px-3 py-2 text-right">Cost Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of catCoDetailRows(); trackBy: trackBySupplierDetail"
+                    class="border-b hover:bg-gray-50">
+                    <td class="px-3 py-2 font-medium text-slate-800">{{ r.name }}</td>
+                    <td class="px-3 py-2 text-slate-600">{{ r.generic || '—' }}</td>
+                    <td class="px-3 py-2">{{ r.batch || '—' }}</td>
+                    <td class="px-3 py-2">{{ r.expiry ? (r.expiry | date:'yyyy-MM-dd') : '—' }}</td>
+                    <td class="px-3 py-2 text-right">{{ r.daysLeft }}</td>
+                    <td class="px-3 py-2 text-right">{{ r.qty | number:'1.0-0' }}</td>
+                    <td class="px-3 py-2 text-right">{{ money(r.purchase) }}</td>
+                    <td class="px-3 py-2 text-right">{{ r.gstPct | number:'1.0-2' }}</td>
+                    <td class="px-3 py-2 text-right">{{ money(r.mrp) }}</td>
+                    <td class="px-3 py-2 text-right">{{ money(r.qty * r.mrp) }}</td>
+                    <td class="px-3 py-2 text-right">{{ money(r.qty * r.purchase) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+    </ng-container>
+
+    <!-- EXPIRY REPORT -->
+    <ng-container *ngIf="activeReport() === 'expiry'">
+      <div class="mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">Expiry Report</h3>
+        <p class="text-gray-600">Expired & near-expiry stock with totals</p>
+      </div>
+
+      <!-- Top Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="p-4 bg-white rounded-lg shadow">
+          <p class="text-xs text-gray-500">Expired items</p>
+          <p class="text-2xl font-semibold">{{ expiredCount() }}</p>
+          <p class="text-sm text-gray-600">
+            Qty: {{ expiredTotals().qty }} ·
+            MRP: ₹{{ expiredTotals().mrp | number:'1.0-0' }} ·
+            Cost: ₹{{ expiredTotals().cost | number:'1.0-0' }}
+          </p>
+        </div>
+
+        <div class="p-4 bg-white rounded-lg shadow">
+          <p class="text-xs text-gray-500">Near-expiry (≤ 30 days)</p>
+          <p class="text-2xl font-semibold">{{ near30Count() }}</p>
+          <p class="text-sm text-gray-600">
+            Qty: {{ near30Totals().qty }} ·
+            MRP: ₹{{ near30Totals().mrp | number:'1.0-0' }} ·
+            Cost: ₹{{ near30Totals().cost | number:'1.0-0' }}
+          </p>
+        </div>
+
+        <div class="p-4 bg-white rounded-lg shadow">
+          <p class="text-xs text-gray-500">Overall at risk</p>
+          <p class="text-2xl font-semibold">
+            {{ expiredCount() + near30Count() }}
+          </p>
+          <p class="text-sm text-gray-600">
+            Qty: {{ overallTotals().qty }} ·
+            MRP: ₹{{ overallTotals().mrp | number:'1.0-0' }} ·
+            Cost: ₹{{ overallTotals().cost | number:'1.0-0' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex items-center gap-2 mb-4">
+        <button class="px-3 py-2 rounded border" [class.bg-blue-600]="expiryTab()==='expired'"
+          [class.text-white]="expiryTab()==='expired'" (click)="setExpiryTab('expired')">
+          Expired
+        </button>
+
+        <button class="px-3 py-2 rounded border" [class.bg-blue-600]="expiryTab()==='near'"
+          [class.text-white]="expiryTab()==='near'" (click)="setExpiryTab('near')">
+          Near-expiry (≤ 30 days)
+        </button>
+
+        <div class="ml-auto flex gap-2">
+          <button class="px-3 py-2 rounded bg-gray-100 hover:bg-gray-200" (click)="exportExpiryCsv()">
+            <i class="fas fa-file-csv mr-1"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white rounded-lg shadow overflow-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600">
+            <tr>
+              <th class="text-left px-4 py-3">#</th>
+              <th class="text-left px-4 py-3">Medicine</th>
+              <th class="text-left px-4 py-3">Batch</th>
+              <th class="text-left px-4 py-3">Expiry</th>
+              <th class="text-right px-4 py-3">Days Left</th>
+              <th class="text-right px-4 py-3">Qty</th>
+              <th class="text-right px-4 py-3">MRP</th>
+              <th class="text-right px-4 py-3">Purchase</th>
+              <th class="text-right px-4 py-3">MRP Value</th>
+              <th class="text-right px-4 py-3">Cost Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of expiryRows(); let i = index; trackBy: trackById" class="border-t">
+              <td class="px-4 py-2">{{ i + 1 }}</td>
+              <td class="px-4 py-2">
+                <div class="font-medium">{{ r.name }}</div>
+                <div class="text-xs text-gray-500">{{ r.strength || '' }}</div>
+              </td>
+              <td class="px-4 py-2">{{ r.batch_no || '-' }}</td>
+              <td class="px-4 py-2">{{ r.expiry_date | date:'dd MMM yyyy' }}</td>
+              <td class="px-4 py-2 text-right" [class.text-red-600]="r.daysLeft <= 0">
+                {{ r.daysLeft }}
+              </td>
+              <td class="px-4 py-2 text-right">{{ r.quantity }}</td>
+              <td class="px-4 py-2 text-right">₹{{ r.mrp | number:'1.2-2' }}</td>
+              <td class="px-4 py-2 text-right">₹{{ purchaseOf(r) | number:'1.2-2' }}</td>
+              <td class="px-4 py-2 text-right">₹{{ (r.quantity * mrpOf(r)) | number:'1.2-2' }}</td>
+              <td class="px-4 py-2 text-right">₹{{ (r.quantity * purchaseOf(r)) | number:'1.2-2' }}</td>
+            </tr>
+
+            <tr *ngIf="expiryRows().length === 0">
+              <td colspan="10" class="px-4 py-8 text-center text-gray-500">
+                No medicines in this bucket.
+              </td>
+            </tr>
+          </tbody>
+
+          <tfoot *ngIf="expiryRows().length" class="bg-gray-50">
+            <tr class="font-semibold">
+              <td colspan="5" class="px-4 py-3 text-right">Totals</td>
+              <td class="px-4 py-3 text-right">{{ currentTotals().qty }}</td>
+              <td class="px-4 py-3"></td>
+              <td class="px-4 py-3"></td>
+              <td class="px-4 py-3 text-right">₹{{ currentTotals().mrp | number:'1.0-0' }}</td>
+              <td class="px-4 py-3 text-right">₹{{ currentTotals().cost | number:'1.0-0' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </ng-container>
+
+  </div>
+</section>

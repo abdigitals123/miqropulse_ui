@@ -1,0 +1,156 @@
+/* ---------- SCREEN STYLES FOR PREVIEW BLOCK (if ever shown) ---------- */
+.card {
+  background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+  padding:12px; box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.bill-preview { margin-top:8px; font-size:12px; color:#0f172a; }
+.bill-preview.mode-receipt80 { width:80mm; margin:0 auto; }
+.bill-preview.mode-a5 { width:148mm; margin:0 auto; }
+
+.bill-preview .bill-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed #cbd5e1;padding-bottom:6px}
+.bill-preview .brand{display:flex;gap:8px;align-items:center}
+.bill-preview .brand h2{margin:0;font-size:18px}
+.bill-preview .brand small{color:#64748b}
+.bill-preview .meta{text-align:right;font-size:12px;color:#334155}
+.bill-preview .org,.bill-preview .cust{font-size:12px;color:#475569;margin-top:6px}
+.bill-preview .cust{border-top:1px dashed #e2e8f0;padding-top:6px}
+.bill-preview .items table{width:100%;border-collapse:collapse;margin-top:8px}
+.bill-preview .items thead th{text-transform:uppercase;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0;padding:6px 4px}
+.bill-preview .items td{padding:6px 4px;border-bottom:1px dashed #e5e7eb}
+.bill-preview .items tfoot td{padding:6px 4px}
+.ta-r{text-align:right}.ta-c{text-align:center}
+.w-12{width:12mm}.w-20{width:20mm}.w-24{width:24mm}.w-48{width:48mm}
+.bill-preview .footer{text-align:center;margin-top:8px;color:#334155;font-size:11px}
+.bill-preview .cut-line{margin-top:6px;border-top:1px dashed #94a3b8}
+.bill-preview .cut-line span{background:#fff;padding:0 6px;position:relative;top:-10px;color:#64748b}
+
+/* ---------- HIDE PREVIEW ON SCREEN ---------- */
+.print-only { display: none !important; }
+
+/* ---------- PRINT RULES ---------- */
+@media print {
+  /* Only show the bill preview; hide the app */
+  body * { visibility: hidden !important; }
+
+  .print-only { display: block !important; }
+
+  #bill-preview, #bill-preview * { visibility: visible !important; }
+
+  /* Position bill at top-left of page */
+  #bill-preview {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* A5 page */
+  @page {
+    size: A5 portrait;
+    margin: 8mm;
+  }
+
+  /* Widths for modes */
+  .bill-preview.mode-a5 { width:148mm !important; }
+  .bill-preview.mode-receipt80 { width:80mm !important; }
+}
+/* Hide the invoice block on screen – we only use it for the print iframe */
+.print-only { display: none !important; }
+
+/* (Optional) Some base styles used on the page preview if you ever show it) */
+.bill-preview .ta-r{text-align:right}.bill-preview .ta-c{text-align:center}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 40;
+}
+.modal {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 50;
+  padding: 1rem;
+}
+.modal > form, .modal > .modal-content {
+  width: 100%; max-width: 720px; background: #fff; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15); overflow: hidden;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid #e5e7eb;
+}
+.modal-header h3 { margin: 0; font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+.icon-btn { border: 0; background: transparent; font-size: 28px; line-height: 1; cursor: pointer; color: #64748b; }
+.modal-body { padding: 16px 20px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid #e5e7eb; }
+
+.field { display: grid; gap: 6px; }
+.field span { font-size: .85rem; color: #334155; }
+.field .req { color: #bc2e32; }
+.field input, .field textarea {
+  width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px;
+  outline: none;
+}
+.field input:focus, .field textarea:focus { border-color: #0707B2; box-shadow: 0 0 0 2px rgba(7,7,178,.15); }
+.err { color: #bc2e32; font-size: .78rem; }
+
+.btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+.btn.primary { background: #0707B2; color: #fff; }
+.btn.primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: #eef2ff; color: #0707B2; }
+
+
+/* ---------- Alert animations ---------- */
+.alert-blink{
+  position: relative;
+  overflow: hidden;
+  --alert-life: 8s;                  /* progress bar duration */
+  animation: alertPulse 3s ease-in-out infinite;
+  border-left-width: 6px;            /* a bit chunkier */
+  box-shadow: 0 6px 24px rgba(239,68,68,.08);
+}
+.alert-blink::after{
+  /* bottom progress bar */
+  content:"";
+  position:absolute; left:0; right:auto; bottom:0; height:3px;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  width:100%;
+  transform-origin: left;
+  animation: alertProgress var(--alert-life) linear forwards;
+}
+.alert-blink:hover::after{ animation-play-state: paused; }
+.alert-blink .fa-exclamation-triangle{ animation: wiggle 1.6s ease-in-out infinite; }
+
+/* slide in on mount */
+.animate-in{ animation: slideDownFade .45s cubic-bezier(.21,.9,.26,.99) both; }
+
+/* Keyframes */
+@keyframes slideDownFade{
+  from{ opacity:0; transform: translateY(-6px); }
+  to  { opacity:1; transform: translateY(0); }
+}
+@keyframes alertPulse{
+  0%,100%{ background-color: #fee2e2; box-shadow: 0 6px 24px rgba(239,68,68,.08); }
+  50%    { background-color: #ffe4e6; box-shadow: 0 8px 28px rgba(239,68,68,.14); }
+}
+@keyframes wiggle{
+  0%,100%{ transform: rotate(0); }
+  20%{ transform: rotate(-8deg); }
+  40%{ transform: rotate(6deg); }
+  60%{ transform: rotate(-4deg); }
+  80%{ transform: rotate(2deg); }
+}
+@keyframes alertProgress{
+  from{ transform: scaleX(1); }
+  to  { transform: scaleX(0); }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce){
+  .animate-in, .alert-blink, .alert-blink::after,
+  .alert-blink .fa-exclamation-triangle{
+    animation: none !important;
+  }
+}
+

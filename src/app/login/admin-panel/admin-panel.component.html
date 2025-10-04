@@ -1,0 +1,134 @@
+
+<!-- Header -->
+<header class="hdr">
+  <div class="brand">
+    <span class="logo">AIM</span>
+    <h1>Admin Panel</h1>
+  </div>
+  <nav class="quick">
+    <a routerLink="/dashboard">Dashboard</a>
+    <a routerLink="/salereports">Sales</a>
+    <a routerLink="/view-reports">Lab</a>
+    <a routerLink="/pharmacy">Pharmacy</a>
+  </nav>
+</header>
+
+<section class="wrap" *ngIf="!loading() && !error(); else state">
+  <!-- KPI Cards -->
+  <div class="kpis">
+    <div class="card">
+      <p class="k">Today Sales</p>
+      <h3>₹{{ data()!.kpis.today_sales | number:'1.0-0' }}</h3>
+    </div>
+    <div class="card">
+      <p class="k">This Month</p>
+      <h3>₹{{ data()!.kpis.month_sales | number:'1.0-0' }}</h3>
+    </div>
+    <div class="card">
+      <p class="k">Patients</p>
+      <h3>{{ data()!.kpis.total_patients }}</h3>
+    </div>
+    <div class="card warn">
+      <p class="k">Pending Dues</p>
+      <h3>₹{{ data()!.kpis.pending_dues | number:'1.0-0' }}</h3>
+    </div>
+    <div class="card danger">
+      <p class="k">Low Stock</p>
+      <h3>{{ data()!.kpis.low_stock }}</h3>
+    </div>
+    <div class="card">
+      <p class="k">Expiring &lt; 30d</p>
+      <h3>{{ data()!.kpis.expiring_30 }}</h3>
+    </div>
+    <div class="card">
+      <p class="k">Lab Today</p>
+      <h3>{{ data()!.kpis.lab_reports_today }}</h3>
+    </div>
+    <div class="card">
+      <p class="k">In Transit</p>
+      <h3>{{ data()!.kpis.samples_in_transit }}</h3>
+    </div>
+  </div>
+
+  <!-- Two columns -->
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-h">Recent Sales</div>
+      <table class="tbl" *ngIf="data()!.tables.recent_sales?.length; else empty">
+        <thead><tr><th>Bill</th><th>Customer</th><th>Total</th><th>When</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of data()!.tables.recent_sales">
+            <td><a [routerLink]="['/view-bill', s.patientId || 'WALKIN000000']">{{ s.bill_no }}</a></td>
+            <td>{{ s.customer_name }}</td>
+            <td>₹{{ s.total | number:'1.0-0' }}</td>
+            <td>{{ s.created_at | date:'short' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">Low Stock</div>
+      <table class="tbl" *ngIf="data()!.tables.low_stock_items?.length; else empty">
+        <thead><tr><th>Name</th><th>Batch</th><th>Stock</th><th>Reorder</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let m of data()!.tables.low_stock_items">
+            <td>{{ m.name }}</td>
+            <td>{{ m.batch }}</td>
+            <td>{{ m.stock }}</td>
+            <td>{{ m.reorder_level }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">Recent Lab Reports</div>
+      <table class="tbl" *ngIf="data()!.tables.recent_reports?.length; else empty">
+        <thead><tr><th>Patient</th><th>Amount</th><th>Paid</th><th>Due</th><th>Date</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let r of data()!.tables.recent_reports">
+            <td>{{ r.patientName }}</td>
+            <td>₹{{ r.testAmount }}</td>
+            <td>₹{{ r.amountPaid }}</td>
+            <td>₹{{ r.amountDue }}</td>
+            <td>{{ r.entryDate | date }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">Users</div>
+      <table class="tbl" *ngIf="users().length; else empty">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let u of users()">
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>
+              <select [ngModel]="u.role" (ngModelChange)="setRole(u, $event)">
+                <option>admin</option>
+                <option>lab</option>
+                <option>pharmacy</option>
+                <option>frontdesk</option>
+                <option>doctor</option>
+              </select>
+            </td>
+            <td><span class="status" [class.off]="!u.is_active">{{ u.is_active ? 'Active' : 'Disabled' }}</span></td>
+            <td><button (click)="toggleActive(u)">{{ u.is_active ? 'Disable' : 'Enable' }}</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<ng-template #state>
+  <div class="state" *ngIf="loading()">Loading…</div>
+  <div class="state error" *ngIf="error()">{{ error() }}</div>
+</ng-template>
+
+<ng-template #empty>
+  <div class="empty">No data</div>
+</ng-template>

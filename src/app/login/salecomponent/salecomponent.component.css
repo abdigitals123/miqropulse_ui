@@ -1,0 +1,127 @@
+/* Minimal styles used by the print preview + helpers the template relies on */
+
+/* Screen preview (if ever shown) */
+.bill-preview { margin-top: 8px; font-size: 12px; color: #0f172a; }
+.bill-preview.mode-receipt80 { width: 80mm; margin: 0 auto; }
+.bill-preview.mode-a5 { width: 148mm; margin: 0 auto; }
+.bill-preview .bill-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed #cbd5e1;padding-bottom:6px}
+.bill-preview .brand{display:flex;gap:8px;align-items:center}
+.bill-preview .brand h2{margin:0;font-size:18px}
+.bill-preview .brand small{color:#64748b}
+.bill-preview .meta{text-align:right;font-size:12px;color:#334155}
+.bill-preview .org,.bill-preview .cust{font-size:12px;color:#475569;margin-top:6px}
+.bill-preview .cust{border-top:1px dashed #e2e8f0;padding-top:6px}
+.bill-preview .items table{width:100%;border-collapse:collapse;margin-top:8px}
+.bill-preview .items thead th{text-transform:uppercase;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0;padding:6px 4px}
+.bill-preview .items td{padding:6px 4px;border-bottom:1px dashed #e5e7eb}
+.bill-preview .items tfoot td{padding:6px 4px}
+.ta-r{text-align:right}.ta-c{text-align:center}
+.w-12{width:12mm}.w-20{width:20mm}.w-24{width:24mm}.w-48{width:48mm}
+.bill-preview .footer{text-align:center;margin-top:8px;color:#334155;font-size:11px}
+.bill-preview .cut-line{margin-top:6px;border-top:1px dashed #94a3b8}
+.bill-preview .cut-line span{background:#fff;padding:0 6px;position:relative;top:-10px;color:#64748b}
+
+/* Hide print block on screen */
+.print-only { display: none !important; }
+
+/* Print rules: only print the bill preview */
+@media print {
+  body * { visibility: hidden !important; }
+  .print-only { display: block !important; }
+  #bill-preview, #bill-preview * { visibility: visible !important; }
+  #bill-preview { position: absolute !important; left: 0 !important; top: 0 !important; margin: 0 !important; box-shadow: none !important; border: none !important; }
+
+  @page { size: A5 portrait; margin: 8mm; }
+
+  .bill-preview.mode-a5 { width: 148mm !important; }
+  .bill-preview.mode-receipt80 { width: 80mm !important; }
+}
+
+/* Minimal styles used by the print preview + helpers the template relies on */
+
+/* Screen preview (if ever shown) */
+.bill-preview { margin-top: 8px; font-size: 12px; color: #0f172a; }
+.bill-preview.mode-receipt80 { width: 80mm; margin: 0 auto; }
+.bill-preview.mode-a5 { width: 148mm; margin: 0 auto; }
+
+.bill-preview .bill-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed #cbd5e1;padding-bottom:6px}
+.bill-preview .brand{display:flex;gap:8px;align-items:center}
+.bill-preview .brand h2{margin:0;font-size:18px}
+.bill-preview .brand small{color:#64748b}
+.bill-preview .meta{text-align:right;font-size:12px;color:#334155}
+.bill-preview .org,.bill-preview .cust{font-size:12px;color:#475569;margin-top:6px}
+.bill-preview .cust{border-top:1px dashed #e2e8f0;padding-top:6px}
+
+.bill-preview .items table{width:100%;border-collapse:collapse;margin-top:8px}
+.bill-preview .items thead th{text-transform:uppercase;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0;padding:6px 4px}
+.bill-preview .items td{padding:6px 4px;border-bottom:1px dashed #e5e7eb;vertical-align:top}
+.bill-preview .items tfoot td{padding:6px 4px}
+
+.ta-r{text-align:right}.ta-c{text-align:center}
+.w-12{width:12mm}.w-20{width:20mm}.w-24{width:24mm}.w-48{width:48mm}
+
+.bill-preview .footer{text-align:center;margin-top:8px;color:#334155;font-size:11px}
+.bill-preview .cut-line{margin-top:6px;border-top:1px dashed #94a3b8}
+.bill-preview .cut-line span{background:#fff;padding:0 6px;position:relative;top:-10px;color:#64748b}
+
+/* Hide print block on screen */
+.print-only { display: none !important; }
+
+/* Print rules */
+@media print {
+  /* If printing from the iframe, only the invoice exists; these rules are harmless either way */
+  @page { size: A5 portrait; margin: 8mm; }
+
+  .print-only { display: block !important; }
+  #bill-preview { margin: 0 !important; box-shadow: none !important; border: none !important; }
+  .bill-preview.mode-a5 { width: 148mm !important; }
+  .bill-preview.mode-receipt80 { width: 80mm !important; }
+}
+
+/* --- Validation helpers --- */
+.input-error { display:block; margin-top:6px; font-size:12px; color:#dc2626; }
+.input-invalid { border-color:#dc2626 !important; box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
+
+/* --- Print preview styles (used on screen + print iframe) --- */
+.bill-preview { margin-top: 8px; font-size: 12px; color: #0f172a; }
+.bill-preview.mode-receipt80 { width: 80mm; margin: 0 auto; }
+.bill-preview.mode-a5 { width: 148mm; margin: 0 auto; }
+
+.bill-preview .bill-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed #cbd5e1;padding-bottom:6px}
+.bill-preview .brand{display:flex;gap:8px;align-items:center}
+.bill-preview .brand h2{margin:0;font-size:18px}
+.bill-preview .brand small{color:#64748b}
+.bill-preview .meta{text-align:right;font-size:12px;color:#334155}
+.bill-preview .org,.bill-preview .cust{font-size:12px;color:#475569;margin-top:6px}
+.bill-preview .cust{border-top:1px dashed #e2e8f0;padding-top:6px}
+
+.bill-preview .items table{width:100%;border-collapse:collapse;margin-top:8px}
+.bill-preview .items thead th{text-transform:uppercase;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0;padding:6px 4px}
+.bill-preview .items td{padding:6px 4px;border-bottom:1px dashed #e5e7eb;vertical-align:top}
+.bill-preview .items tfoot td{padding:6px 4px}
+
+.ta-r{text-align:right}.ta-c{text-align:center}
+.w-12{width:12mm}.w-20{width:20mm}.w-24{width:24mm}.w-48{width:48mm}
+
+.bill-preview .footer{text-align:center;margin-top:8px;color:#334155;font-size:11px}
+.bill-preview .cut-line{margin-top:6px;border-top:1px dashed #94a3b8}
+.bill-preview .cut-line span{background:#fff;padding:0 6px;position:relative;top:-10px;color:#64748b}
+
+/* Hide print block on screen */
+.print-only { display: none !important; }
+
+/* Print rules */
+@media print {
+  /* When printing from the iframe, only this invoice exists */
+  @page { size: A5 portrait; margin: 8mm; }
+
+  .print-only { display: block !important; }
+  #bill-preview { margin: 0 !important; box-shadow: none !important; border: none !important; }
+  .bill-preview.mode-a5 { width: 148mm !important; }
+  .bill-preview.mode-receipt80 { width: 80mm !important; }
+}
+.input-error { display:block; margin-top:6px; font-size:12px; color:#dc2626; }
+.input-invalid { border-color:#dc2626 !important; box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
+
+/* ... your existing bill/print styles follow ... */
+

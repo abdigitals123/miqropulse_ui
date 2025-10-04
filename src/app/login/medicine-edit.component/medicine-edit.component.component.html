@@ -1,0 +1,187 @@
+<!-- Overlay -->
+<div class="sheet-overlay" (click)="cancel()" aria-hidden="true"></div>
+
+<!-- Sheet -->
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="med-edit-title">
+  <!-- Header -->
+  <header class="sheet__header">
+    <div>
+      <h2 id="med-edit-title">Edit Medicine</h2>
+      <p class="subtitle">{{ medicine?.name || '—' }}</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+      <button type="submit" form="med-edit-form" class="btn btn-primary" [disabled]="saving || form.invalid">
+        <span *ngIf="!saving">Save</span>
+        <span *ngIf="saving" class="saving"><span class="spinner"></span> Saving…</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <form id="med-edit-form" class="sheet__body" [formGroup]="form" (ngSubmit)="save()">
+    <!-- Left: form -->
+    <div class="cols">
+      <!-- Basic -->
+      <section class="card">
+        <h3 class="card__title">Basic</h3>
+        <div class="grid">
+          <label class="f required" [class.invalid]="form.controls.name.touched && form.controls.name.invalid">
+            <span>Name</span>
+            <input formControlName="name" placeholder="e.g., Paracetamol 500mg" />
+            <small *ngIf="form.controls.name.touched && form.controls.name.invalid">Name is required</small>
+          </label>
+
+          <label class="f">
+            <span>Generic Name</span>
+            <input formControlName="generic_name" placeholder="e.g., Acetaminophen" />
+          </label>
+
+          <label class="f">
+            <span>Composition</span>
+            <input formControlName="composition" placeholder="e.g., 500mg" />
+          </label>
+
+          <label class="f">
+            <span>Compound</span>
+            <input formControlName="compound" placeholder="e.g., Paracetamol" />
+          </label>
+
+          <label class="f">
+            <span>Barcode</span>
+            <input formControlName="barcode" placeholder="Scan or type…" />
+          </label>
+
+          <label class="f">
+            <span>Batch</span>
+            <input formControlName="batch" placeholder="e.g., BATCH123" />
+          </label>
+
+          <label class="f">
+            <span>Category</span>
+            <select formControlName="category">
+              <option value="">— Select Category —</option>
+              <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+            </select>
+          </label>
+
+          <label class="f">
+            <span>Supplier</span>
+            <select formControlName="supplier_id">
+              <option value="">— Select Supplier —</option>
+              <option *ngFor="let s of suppliers" [value]="s.id">{{ s.name }}</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Inventory & Pricing -->
+      <section class="card">
+        <h3 class="card__title">Inventory & Pricing</h3>
+        <div class="grid">
+          <label class="f required" [class.invalid]="form.controls.stock.touched && form.controls.stock.invalid">
+            <span>Stock</span>
+            <input type="number" min="0" formControlName="stock" placeholder="0" />
+            <small *ngIf="form.controls.stock.touched && form.controls.stock.invalid">Must be 0 or more</small>
+          </label>
+
+          <label class="f">
+            <span>Expiry</span>
+            <input type="datetime-local" formControlName="expiry" />
+          </label>
+
+          <label class="f">
+            <span>MRP</span>
+            <input type="number" min="0" step="0.01" formControlName="mrp" placeholder="0.00" />
+          </label>
+
+          <label class="f">
+            <span>Selling Price</span>
+            <input type="number" min="0" step="0.01" formControlName="price" placeholder="0.00" />
+          </label>
+
+          <label class="f">
+            <span>Purchase Price</span>
+            <input type="number" min="0" step="0.01" formControlName="purchase_price" placeholder="0.00" />
+          </label>
+
+          <label class="f">
+            <span>Sale Price</span>
+            <input type="number" min="0" step="0.01" formControlName="sale_price" placeholder="0.00" />
+          </label>
+
+          <label class="f">
+            <span>SGST %</span>
+            <input type="number" min="0" step="0.1" formControlName="sgst_percent" placeholder="e.g., 6" />
+          </label>
+
+          <label class="f">
+            <span>CGST %</span>
+            <input type="number" min="0" step="0.1" formControlName="cgst_percent" placeholder="e.g., 6" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Notes -->
+      <section class="card">
+        <h3 class="card__title">Storage</h3>
+        <div class="grid grid-1">
+          <label class="f">
+            <span>Location</span>
+            <input formControlName="location" placeholder="Rack / Row / Bin" />
+          </label>
+
+          <label class="f">
+            <span>Notes</span>
+            <textarea rows="3" formControlName="notes" placeholder="Any handling/storage notes…"></textarea>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right: summary -->
+    <aside class="summary">
+      <section class="card sticky">
+        <h3 class="card__title">Summary</h3>
+        <ul class="kv">
+          <li>
+            <span>Current Stock</span>
+            <strong>{{ form.value.stock ?? 0 }}</strong>
+          </li>
+          <li>
+            <span>Price / MRP</span>
+            <strong>₹{{ (form.value.price ?? 0) | number:'1.2-2' }} / ₹{{ (form.value.mrp ?? 0) | number:'1.2-2'
+              }}</strong>
+          </li>
+          <li>
+            <span>Tax (SGST/CGST)</span>
+            <strong>{{ form.value.sgst_percent ?? 0 }}% / {{ form.value.cgst_percent ?? 0 }}%</strong>
+          </li>
+        </ul>
+
+       
+      </section>
+    </aside>
+  </form>
+
+  <!-- Footer (mobile fallback actions) -->
+  <footer class="sheet__footer" (click)="$event.stopPropagation()">
+    <button type="button" class="btn btn-ghost" [disabled]="saving" (click)="cancel()">
+      Cancel
+    </button>
+
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="med-edit-title"
+     (click)="$event.stopPropagation()">
+  ...
+  <button type="submit" form="med-edit-form" class="btn btn-primary"
+          [disabled]="saving || form.invalid"
+          (click)="$event.stopPropagation()">
+    <span *ngIf="!saving">Save</span>
+    <span *ngIf="saving" class="saving"><span class="spinner"></span> Saving…</span>
+  </button>
+  ...
+</div>
+  </footer>
+
+</div>

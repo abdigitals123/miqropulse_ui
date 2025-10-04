@@ -26,8 +26,8 @@
           <th>Test Time</th>
           <th>Test Type</th>
           <th>Test Name</th>
-          <th>Total Visits</th> <!-- ✅ New Column -->
-          <th>Offer</th>
+         <!--  <th>Total Visits</th> 
+         <th>Offer</th>-->
           <th>Actions</th>
         </tr>
       </thead>
@@ -42,12 +42,12 @@
           <td>{{ report.test_name }}</td>
 
           
-    <!-- ✅ Total Visits -->
+    <!-- ✅ Total Visits 
     <td>
       <span class="badge bg-primary">{{ report.totalVisits || 1 }}</span>
     </td>
-
-    <!-- ✅ Offer Applied -->
+-->
+    <!-- ✅ Offer Applied 
     <td>
       <span *ngIf="report.discountApplied" class="badge bg-success">
         Offer Applied ({{ report.discountPercent }}%)
@@ -56,7 +56,7 @@
         No Offer
       </span>
     </td>
-
+-->
           <td class="actions-cell">
             <button class="action-btn enter-results" (click)="enterResults(report.id)">
               📝 Enter Results

@@ -1,0 +1,291 @@
+<!-- Top App Bar (inline markup, no separate component needed) -->
+<header class="topbar">
+    <div class="topbar__container">
+        <div class="topbar__brand">
+            <i class="fas fa-pills topbar__brand-icon" aria-hidden="true"></i>
+            <span class="topbar__brand-text">PharmaCare</span>
+        </div>
+
+        <div class="topbar__right">
+            <span class="chip">
+                <i class="fas fa-store chip__icon" aria-hidden="true"></i>
+                <span>Main Branch</span>
+            </span>
+            <span class="chip">
+                <i class="fas fa-user-circle chip__icon" aria-hidden="true"></i>
+                <span>Dr. Pharmacist</span>
+            </span>
+        </div>
+    </div>
+</header>
+
+<!-- INVENTORY -->
+<section *ngIf="currentSection() === 'inventory'" class="inventory-section fade-in">
+    <div class="inventory-header">
+        <h2 class="title">Inventory Management</h2>
+        <p class="subtitle">Manage medicines, track stock levels, and monitor expiry dates</p>
+    </div>
+
+    <div class="card">
+        <div class="actions">
+            <div class="search">
+                <input type="text" placeholder="Search by medicine name, batch, or barcode..."
+                    [ngModel]="medicineSearch()" (ngModelChange)="medicineSearch.set($event)" class="input" />
+            </div>
+
+            <button (click)="openAddMedicineModal()" class="btn btn-primary">
+                <i class="fas fa-plus icon-left"></i> Add Medicine
+            </button>
+
+            <button (click)="scanBarcode()" class="btn btn-success">
+                <i class="fas fa-qrcode icon-left"></i> Scan
+            </button>
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Batch</th>
+                        <th>Stock</th>
+                        <th>Expiry</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th class="ta-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let medicine of filteredMedicines(); trackBy: trackMed">
+                        <td>
+                            <div class="med-name uc">{{ medicine.name }}</div>
+                            <div class="muted">{{ medicine.barcode }}</div>
+                        </td>
+                        <td class="uc">{{ medicine.batch }}</td>
+                        <td>{{ medicine.stock }}</td>
+                        <td>{{ medicine.expiry }}</td>
+                        <td>₹{{ (+medicine.mrp || +medicine.price || 0) | number:'1.2-2' }}</td>
+                        <td>
+                            <span class="badge" [ngClass]="statusClass(statusBadge(medicine))">
+                                {{ statusText(statusBadge(medicine)) }}
+                            </span>
+                        </td>
+                        <td class="ta-right">
+                            <a [routerLink]="['/edit', medicine.id]" class="link link-edit">Edit</a>
+                            <button (click)="deleteMedicine(medicine.id)" class="link link-delete">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Add Medicine Modal -->
+<div class="modal-backdrop" *ngIf="addMedicineOpen()">
+    <div class="modal">
+        <form class="modal-content" (ngSubmit)="addMedicineFromForm($event)">
+            <!-- Header -->
+            <div class="modal-header">
+                <h3>Add New Medicine</h3>
+                <button type="button" class="icon-btn" (click)="closeAddMedicineModal()">&times;</button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <!-- ================= Basic Info ================= -->
+                <div class="section-head">Basic Information</div>
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Medicine Name <b class="req">*</b></span>
+                        <input name="medicineName" required />
+                    </label>
+
+                    <label class="field">
+                        <span>Generic Name</span>
+                        <input name="genericName" />
+                    </label>
+
+                    <label class="field">
+                        <span>Batch Number <b class="req">*</b></span>
+                        <input name="batchNumber" required />
+                    </label>
+
+                    <label class="field">
+                        <span>Expiry Date <b class="req">*</b></span>
+                        <input type="date" name="expiryDate" required />
+                    </label>
+
+                    <!-- Category -->
+                    <label class="field">
+                        <span>Category</span>
+                        <select name="category" (change)="onCategoryChange($event)">
+                            <option value="">— Select Category —</option>
+                            <option>Tablet</option>
+                            <option>Capsule</option>
+                            <option>Syrup</option>
+                            <option>Injection</option>
+                            <option>Ointment</option>
+                            <option>Drops</option>
+                            <option>Inhaler</option>
+                            <option>Powder</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+
+                    <!-- Quantity (label reflects selected unit) -->
+                    <label class="field">
+                        <span>
+                            Quantity ({{ unitLabel() }}) <b class="req">*</b>
+                        </span>
+                        <input type="number" name="quantity" min="1" required [(ngModel)]="qtyModel" />
+                    </label>
+                    <!-- Unit — options depend on Category -->
+                    <label class="field">
+                        <span>Unit</span>
+                        <select name="quantityUnit" [(ngModel)]="unit" (change)="onUnitChange($event)">
+                            <option *ngFor="let u of unitOptions" [value]="u.value">{{ u.label | titlecase }}</option>
+                        </select>
+                    </label>
+
+                    <!-- Tablets per Strip (only when unit is strip/box) -->
+                    <label class="field" *ngIf="isTabletPackContext && unit !== 'tablet'">
+                        <span>Tablets per Strip <b class="req">*</b></span>
+                        <input type="number" name="tabsPerStrip" min="1" required [(ngModel)]="tabsPerStripModel" />
+                    </label>
+
+
+
+
+                    <!-- Strips per Box (only when unit is box) -->
+                    <label class="field" *ngIf="isTabletPackContext && unit === 'box'">
+                        <span>Strips per Box <b class="req">*</b></span>
+                        <input type="number" name="stripsPerBox" min="1" required [(ngModel)]="stripsPerBoxModel" />
+                    </label>
+
+
+                    <!-- Live preview -->
+                    <small class="muted grid-2-span">
+                        Will record
+                        <b>{{ stockPreview(qtyModel ?? 0, tabsPerStripModel ?? 0, stripsPerBoxModel ?? 0) }}</b>
+                        {{ unitPreviewLabel() }}.
+                    </small>
+                    <!-- Custom Category input -->
+                    <label class="field" *ngIf="categoryIsOther">
+                        <span>Custom Category <b class="req">*</b></span>
+                        <input name="categoryOther" placeholder="Type category name" />
+                    </label>
+
+                    <!-- Location (Rack/Shelf/Bin) -->
+                    <label class="field grid-2-span">
+                        <span>Location</span>
+                        <input name="location" placeholder="e.g., Rack A / Shelf 3 / Bin 12" />
+                    </label>
+
+                    <!-- Barcode -->
+                    <label class="field">
+                        <span>Barcode / QR</span>
+                        <input name="barcode" />
+                    </label>
+                </div>
+
+                <!-- ================= Pricing ================= -->
+                <div class="section-head">Pricing</div>
+                <div class="grid-3">
+                    <label class="field">
+                        <span>Purchase Price (₹) <b class="req">*</b></span>
+                        <input type="number" name="purchasePrice" min="0" step="0.01" required />
+                    </label>
+
+                    <label class="field">
+                        <span>Sale Price (₹) <b class="req">*</b></span>
+                        <input type="number" name="salePrice" min="0" step="0.01" required />
+                    </label>
+
+                    <label class="field">
+                        <span>MRP (₹) <b class="req">*</b></span>
+                        <input type="number" name="mrp" min="0" step="0.01" required />
+                    </label>
+                </div>
+
+                <!-- ================= Tax (GST) ================= -->
+                <div class="section-head">Tax (GST)</div>
+                <div class="grid-3">
+                    <label class="field">
+                        <span>GST % (Total)</span>
+                        <input type="number" name="gstPercent" min="0" step="0.1" placeholder="e.g., 12" />
+                    </label>
+
+                    <label class="field">
+                        <span>SGST %</span>
+                        <input type="number" name="sgstPercent" min="0" step="0.1" placeholder="e.g., 6" />
+                    </label>
+
+                    <label class="field">
+                        <span>CGST %</span>
+                        <input type="number" name="cgstPercent" min="0" step="0.1" placeholder="e.g., 6" />
+                    </label>
+                </div>
+
+                <!-- ================= Supplier ================= -->
+                <div class="section-head">Supplier</div>
+
+                <div class="row gap-2 mb-2">
+                    <label class="chip">
+                        <input type="radio" name="supplierMode" value="existing" checked
+                            (change)="onSupplierModeChange('existing')" />
+                        <span>Use Existing</span>
+                    </label>
+                    <label class="chip">
+                        <input type="radio" name="supplierMode" value="new" (change)="onSupplierModeChange('new')" />
+                        <span>Add New</span>
+                    </label>
+                </div>
+
+                <!-- Existing supplier select -->
+                <div class="grid-2" *ngIf="supplierMode === 'existing'">
+                    <label class="field grid-2-span">
+                        <span>Select Supplier</span>
+                        <select name="supplierId">
+                            <option value="">— Select Supplier —</option>
+                            <option *ngFor="let s of suppliers(); trackBy: trackSup" [value]="s.id">
+                                {{ s.name }}
+                            </option>
+                        </select>
+                    </label>
+                </div>
+
+                <!-- New supplier details -->
+                <div class="grid-2" *ngIf="supplierMode === 'new'">
+                    <label class="field">
+                        <span>Company Name <b class="req">*</b></span>
+                        <input name="newSupplierName" />
+                    </label>
+
+                    <label class="field">
+                        <span>Mobile Number</span>
+                        <input name="newSupplierMobile" />
+                    </label>
+
+                    <label class="field">
+                        <span>GST Number</span>
+                        <input name="newSupplierGst" />
+                    </label>
+
+                    <label class="field grid-2-span">
+                        <span>Address</span>
+                        <textarea name="newSupplierAddress" rows="2"></textarea>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn ghost" (click)="closeAddMedicineModal()">Cancel</button>
+                <button type="submit" class="btn primary" [disabled]="addMedBusy()">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

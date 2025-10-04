@@ -1,7 +1,17 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideServerRendering } from '@angular/platform-server';
 import { AppComponent } from './app/app.component';
-import { config } from './app/app.config.server';
+import { appConfig } from './app/app.config';
 
-const bootstrap = () => bootstrapApplication(AppComponent, config);
+// ✅ Extend the client config ONLY here with server providers
+const serverConfig = {
+  ...appConfig,
+  providers: [
+    ...(appConfig.providers ?? []),
+    provideServerRendering(),
+  ],
+};
 
-export default bootstrap;
+export default function bootstrap() {
+  return bootstrapApplication(AppComponent, serverConfig);
+}

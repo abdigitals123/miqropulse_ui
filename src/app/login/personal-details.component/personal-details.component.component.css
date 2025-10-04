@@ -1,0 +1,6 @@
+.tbl th,.tbl td{padding:8px 10px}
+.right{text-align:right}
+.mt{margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.totals .grand{grid-column:1/-1;font-size:1.05rem}

@@ -1,0 +1,161 @@
+/* Top ribbon like your screenshot */
+.reports-hero {
+  height: 56px;
+  background: linear-gradient(90deg, #e6f2ff 0%, #f3f6ff 40%, #ffffff 100%);
+  border-bottom: 1px solid #eef2ff;
+  margin: -24px -24px 24px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+}
+
+/* Cards */
+.report-card {
+  position: relative;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.06),
+    0 8px 24px rgba(16, 24, 40, 0.06);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  border: 1px solid #eef2ff;
+}
+.report-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 20px rgba(16, 24, 40, 0.08),
+    0 20px 40px rgba(16, 24, 40, 0.06);
+  border-color: #dbe7ff;
+}
+
+/* Sales summary container */
+.sales-wrap {
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #eef2ff;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.06),
+    0 8px 24px rgba(16, 24, 40, 0.05);
+}
+
+/* Left tile – Today */
+.tile-today {
+  background: #eef5ff;
+  border: 1px solid #dbe7ff;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+/* Right tile – Month */
+.tile-month {
+  background: #f6f1ff;
+  border: 1px solid #eadcff;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+/* Labels & values */
+.tile-label {
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.tile-value-blue {
+  font-size: 28px;
+  line-height: 1.1;
+  color: #2563eb; /* blue-600 */
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.tile-value-violet {
+  font-size: 28px;
+  line-height: 1.1;
+  color: #7c3aed; /* violet-600 */
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Section headings */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.section-subtitle {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Subtle shimmer while loading */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background: #f3f6ff;
+}
+.skel::after {
+  content: "";
+  position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+  animation: shimmer 1.25s infinite;
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* ---------------- Inventory tabs & sections ---------------- */
+
+/* hide the radios */
+.inv-tabs input[type="radio"] { display: none; }
+
+/* hide only the three table sections by default (NOT the summary) */
+.sections > .section-low,
+.sections > .section-near,
+.sections > .section-exp { display: none; }
+
+/* radio logic to show tables */
+#inv-tab-low:checked   ~ .sections .section-low  { display: block; }
+#inv-tab-near:checked  ~ .sections .section-near { display: block; }
+#inv-tab-exp:checked   ~ .sections .section-exp  { display: block; }
+#inv-tab-all:checked   ~ .sections .section-low,
+#inv-tab-all:checked   ~ .sections .section-near,
+#inv-tab-all:checked   ~ .sections .section-exp  { display: block; }
+
+/* active card ring */
+#inv-tab-low:checked  ~ .cards label[for="inv-tab-low"],
+#inv-tab-near:checked ~ .cards label[for="inv-tab-near"],
+#inv-tab-exp:checked  ~ .cards label[for="inv-tab-exp"],
+#inv-tab-all:checked  ~ .cards label[for="inv-tab-all"] {
+  box-shadow: 0 0 0 3px rgba(37,99,235,.25);
+}
+.sections > div { display: none; }
+/* radios stay the same */
+
+/* Hide only the 3 content sections by default */
+.sections > .section { display: none; }
+
+/* Show appropriate sections per tab */
+#inv-tab-low:checked  ~ .sections .section-low  { display: block; }
+#inv-tab-near:checked ~ .sections .section-near { display: block; }
+#inv-tab-exp:checked  ~ .sections .section-exp  { display: block; }
+
+/* When “All” is selected, show all three */
+#inv-tab-all:checked  ~ .sections .section      { display: block; }
+
+/* ✅ The summary strip should ALWAYS be visible */
+.sections .summary-strip { display: block; }
+/* Hide only the three toggleable sections by default */
+.sections > .section { display: none; }
+
+/* Toggle per radio */
+#inv-tab-low:checked  ~ .sections .section-low  { display: block; }
+#inv-tab-near:checked ~ .sections .section-near { display: block; }
+#inv-tab-exp:checked  ~ .sections .section-exp  { display: block; }
+#inv-tab-all:checked  ~ .sections .section      { display: block; }
+
+/* ✅ summary strip is never hidden */
+.summary-strip { display: block; }
+/* smoother modal edges & scroll */
+:host ::ng-deep .modal-scroll-hide::-webkit-scrollbar { height: 8px; width: 8px; }
+:host ::ng-deep .modal-scroll-hide::-webkit-scrollbar-thumb { border-radius: 9999px; }
