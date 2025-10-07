@@ -1,8 +1,8 @@
+// src/app/app.routes.ts
 import { Routes } from '@angular/router';
 import { AddReportComponent } from './login/add-report/add-report.component';
 import { CreateloginComponent } from './login/createlogin/createlogin.component';
 import { DashboardComponent } from './login/dashboard/dashboard.component';
-import { Component } from '@angular/core';
 import { EnterResultsComponent } from './login/enter-results/enter-results.component';
 import { ViewReportsComponent } from './login/view-reports/view-reports.component';
 import { ViewtestreportComponent } from './login/viewtestreport/viewtestreport.component';
@@ -24,32 +24,31 @@ import { LabReportComponentComponent } from './login/lab-report.component/lab-re
 import { SalesReportsComponent } from './login/sales-reports/sales-reports.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' }, // Optional default route
-  {path: 'login',component: CreateloginComponent },
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { path: 'login', component: CreateloginComponent },
+  { path: 'dashboard', component: DashboardComponent },
   { path: 'add-report', component: AddReportComponent },
-  {path: 'dashboard', component:DashboardComponent},
-  {path: 'add-report',component:AddReportComponent},
-  {path: 'enter-results/:id',component:EnterResultsComponent},
-  {path: 'view-reports',component:ViewReportsComponent},
-  {path: 'view-testreports/:id',component:ViewtestreportComponent},
-  {path: 'view-bill/:patientId',component:ViewBillComponent},
-  {path: 'enter-results/:id',component:EnterResultsComponent},
-  {path: 'statistics',component:LabStatisticsComponent},
-  {path: 'dueamount',component:DueAmountsComponent},
-  {path: 'sampletracker',component:SampletrackingComponent},
-  {path: 'pharmacy',component:PharmacycomponentComponent},
-  {path: 'bill',component:BillComponentComponent},
+
+  { path: 'enter-results/:id', component: EnterResultsComponent },
+  { path: 'view-reports', component: ViewReportsComponent },
+  { path: 'view-testreports/:id', component: ViewtestreportComponent },
+  { path: 'view-bill/:patientId', component: ViewBillComponent },
+
+  { path: 'statistics', component: LabStatisticsComponent },
+  { path: 'dueamount', component: DueAmountsComponent },
+  { path: 'sampletracker', component: SampletrackingComponent },
+  { path: 'pharmacy', component: PharmacycomponentComponent },
+  { path: 'bill', component: BillComponentComponent },
   { path: 'edit/:id', component: MedicineEditComponentComponent },
-  {path: 'sales',component:SalecomponentComponent},
-  {path: 'addmedicine',component:AddmedicineComponent},
-{ path: 'newcustomer', component: NewcustomerComponent },
-{ path: 'editcustomer/:id', component: PatientEditComponentComponent },
-{ path: 'viewcustomer/:id', component: PatientViewComponentComponent },
-{path: 'personal/:id',component:PersonalDetailsComponentComponent},
-{path:'purchase/:id',component:PurchaseMedicineComponentComponent},
-{path:'lab-report/:id',component:LabReportComponentComponent},
-{path: 'salereports',component:SalesReportsComponent},
+  { path: 'sales', component: SalecomponentComponent },
+  { path: 'addmedicine', component: AddmedicineComponent },
+  { path: 'newcustomer', component: NewcustomerComponent },
+  { path: 'editcustomer/:id', component: PatientEditComponentComponent },
+  { path: 'viewcustomer/:id', component: PatientViewComponentComponent },
+  { path: 'personal/:id', component: PersonalDetailsComponentComponent },
+  { path: 'purchase/:id', component: PurchaseMedicineComponentComponent },
+  { path: 'lab-report/:id', component: LabReportComponentComponent },
+  { path: 'salereports', component: SalesReportsComponent },
 
-
+  { path: '**', redirectTo: '/login' }
 ];
-  

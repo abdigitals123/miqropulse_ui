@@ -1,3 +1,4 @@
+// src/app/app.config.server.ts
 import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { mergeApplicationConfig, ApplicationConfig } from '@angular/core';
 import { appConfig } from './app.config';
